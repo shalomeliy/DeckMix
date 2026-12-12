@@ -18,8 +18,8 @@ import {
   startAutoTransitionOnPhrase,
   startVocalHandoffAt,
   startVocalSwapAt,
-  persistCues,
-} from '@/controls'
+} from '@/controls/transition/start'
+import { persistCues } from '@/controls'
 
 export function setHotCue(deckId: DeckId, index: number) {
   const deck = engine.decks[deckId]
