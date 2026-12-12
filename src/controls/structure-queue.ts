@@ -22,7 +22,8 @@ import { useStore } from '@/app/state/store'
 import type { BeatGrid } from '@/core/types'
 import { barOneQ, structQ } from '@/controls/state'
 import { ownerCheckedHashes, waitForDeckGrid } from '@/controls/bar-one-queue'
-import { sampleNotice, barSecOf, seekDeck, togglePlay, loadTrackToDeck } from '@/controls'
+import { sampleNotice } from '@/controls/sample-marks'
+import { barSecOf, seekDeck, togglePlay, loadTrackToDeck } from '@/controls'
 
 function structNotice(text: string, tone: 'warn' | 'info' = 'warn') {
   useStore.getState().setNotice({ text, tone, source: 'grid' })
