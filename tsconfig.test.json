@@ -10,7 +10,7 @@
        around a FileSystemFileHandle. Any test that reaches core/mapping — the
        first one to do so was relative-delta — pulls that in, and without the
        ambient type tsc fails on core code the test never touches itself. */
-    "types": ["node", "wicg-file-system-access"],
+    "types": ["node", "wicg-file-system-access", "vite/client"],
     "skipLibCheck": true,
 
     /* Bundler mode */
