@@ -6,7 +6,8 @@ import { useStore } from '@/app/state/store'
 import type { DeckId } from '@/core/types'
 import { deckAnalysisPending, barOneQ, structQ } from '@/controls/state'
 import { setDownbeatHere } from '@/controls/beatgrid'
-import { seekDeck, togglePlay, gridEditAllowed, loadTrackToDeck, persistGridCorrection } from '@/controls'
+import { seekDeck, togglePlay } from '@/controls/transport'
+import { gridEditAllowed, loadTrackToDeck, persistGridCorrection } from '@/controls'
 
 function barOneNotice(text: string, tone: 'warn' | 'info' = 'warn') {
   useStore.getState().setNotice({ text, tone, source: 'grid' })

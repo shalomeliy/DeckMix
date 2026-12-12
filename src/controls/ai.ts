@@ -9,7 +9,7 @@ import { pressHotCue, pressLoopPad } from '@/controls/pads'
 import { tapTempo } from '@/controls/beatgrid'
 import { setTempo } from '@/controls/tempo-key'
 import { syncDeck } from '@/controls/sync'
-import { pause, play } from '@/controls'
+import { pause, play } from '@/controls/transport'
 
 // ————————————————————————————————————————————————————————————————
 // Natural-language control (v0.5.5) — text only, no voice this version.

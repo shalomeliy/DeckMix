@@ -9,7 +9,7 @@ import type { DeckId } from '@/core/types'
 import { mixLogRun } from '@/controls/state'
 import { saveMixEntryHotCue } from '@/controls/pads'
 import { formatMinSec } from '@/controls/transition/finish'
-import { persistCues } from '@/controls'
+import { persistCues } from '@/controls/transport'
 
 /**
  * The rating prompt's own three buttons (v0.5.4, `App.tsx`). Only

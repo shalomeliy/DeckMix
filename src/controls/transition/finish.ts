@@ -11,7 +11,7 @@ import { clearKeySync, toggleKeyLock } from '@/controls/tempo-key'
 import { setMasterDeck, startTempoGlide } from '@/controls/sync'
 import { reportKickGap, restoreMixEq } from '@/controls/transition/eq'
 import { crossfaderExtremeFor } from '@/controls/transition/start'
-import { pause } from '@/controls'
+import { pause } from '@/controls/transport'
 
 /**
  * For `setTempo`/`syncDeck` only: this file's own seek-then-sync handoff

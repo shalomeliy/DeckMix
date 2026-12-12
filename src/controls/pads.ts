@@ -19,7 +19,7 @@ import {
   startVocalHandoffAt,
   startVocalSwapAt,
 } from '@/controls/transition/start'
-import { persistCues } from '@/controls'
+import { persistCues } from '@/controls/transport'
 
 export function setHotCue(deckId: DeckId, index: number) {
   const deck = engine.decks[deckId]
