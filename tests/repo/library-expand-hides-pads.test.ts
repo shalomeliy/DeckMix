@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { controlsSources } from './repo'
 
 // v0.9.34: the owner (06/10) asked to pull the track list up, with the pads
 // gone while it is big and back when it is small. Pads alone free no height —
@@ -33,7 +34,7 @@ describe('track list pulled up hides the pads (v0.9.34)', () => {
     const app = read('app/App.tsx')
     expect(app).toMatch(/<LibraryResizeHandle \/>\s*<Library[ />]/)
     expect(app).toContain('ctl.restoreLibraryLayout()')
-    const ctl = read('controls.ts')
+    const ctl = controlsSources().join('\n')
     expect(ctl).toContain('saveLibraryExpanded(expanded).catch(')
   })
 })

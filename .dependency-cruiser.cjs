@@ -38,9 +38,12 @@ module.exports = {
     {
       name: 'no-circular',
       severity: 'error',
-      comment: 'Circular dependency.',
+      comment:
+        'Circular dependency. One named exception (v0.12.19, Shalom approved): a cycle made only of files of the control ' +
+        'surface (src/controls.ts, src/controls/), whose actions call each other. What would break there, a sibling value ' +
+        'read while the module is still loading, is checked by tests/repo/controls-load-order.test.ts.',
       from: {},
-      to: { circular: true },
+      to: { circular: true, via: { pathNot: '^src/controls([.]ts$|/)' } },
     },
   ],
   options: {

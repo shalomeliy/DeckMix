@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { controlsSources } from './repo'
 
 /**
  * v0.9.62: a press on the FLX4 gave no sign on screen. The five actions that flash do it from `controls.ts`, the one place MIDI, mouse,
@@ -7,10 +8,13 @@ import { describe, expect, it } from 'vitest'
  * never call it (~670 jog messages a second would re-render a component each time; v0.9.58 spent a version removing stutter).
  */
 describe('press flash', () => {
-  const ctl = readFileSync('src/controls.ts', 'utf8')
+  const files = controlsSources()
 
   const body = (name: string): string => {
-    const at = ctl.search(new RegExp(`export (async )?function ${name}\\b`))
+    // One file at a time, so a body never runs on into the next file.
+    const re = new RegExp(`export (async )?function ${name}\\b`)
+    const ctl = files.find((f) => re.test(f)) ?? ''
+    const at = ctl.search(re)
     expect(at, `${name} exists`).toBeGreaterThanOrEqual(0)
     const next = ctl.slice(at + 10).search(/\nexport (async )?function /)
     return ctl.slice(at, next < 0 ? undefined : at + 10 + next)

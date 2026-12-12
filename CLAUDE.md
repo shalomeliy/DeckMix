@@ -95,7 +95,9 @@ a new "solutions" folder the way upstream does). **Where both are present, the `
     `clock-audio.ts`.
   - `src/app/` — React only: `App.tsx`, `components/`, `hooks/`, `state/store.ts`.
 - `src/controls.ts` is the choke point: **every** user action goes through it — mouse,
-  keyboard, MIDI, and later AI. It sits outside the three layers on purpose.
+  keyboard, MIDI, and later AI. It sits outside the three layers on purpose. Since v0.12.19
+  it holds only `export *` lines; the actions live in `src/controls/`, one file per subject.
+  Callers keep importing `@/controls`.
 - Cross-file imports use the `@/*` alias, never `../`. A relative import hides which
   layer it crosses; that is what made the old layering invisible (`f8f5cf8`).
 - Persistence today is `idb-keyval`, holding the library folder handle only.
@@ -151,7 +153,11 @@ SoundGrid's hard invariant, and it outranks convenience:
 
 - Keep `core/` pure. Platform dependency → interface in `core/ports/`, implementation in
   `platform/`. `npm run check` fails otherwise.
-- New user action → add it to `controls.ts`, call it from both the UI and
+- Inside `src/controls/`: state that two files share goes in `controls/state.ts`, as an object
+  its users mutate. Those files may import each other in cycles (the one exception to
+  depcruise's `no-circular`), so **never use a sibling's value while the module is loading**
+  — only inside a function. `tests/repo/controls-load-order.test.ts` pins it.
+- New user action → add it to the matching file in `src/controls/`, call it from both the UI and
   `transport-webmidi/manager.ts:dispatch`. New MIDI action → `ControlAction` in
   `core/mapping/mapping.ts` + a case in `dispatch` + an entry in `mappings/flx4.ts`.
 - The audio engine is imperative and lives outside React. The store holds serializable

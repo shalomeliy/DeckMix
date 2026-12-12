@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest'
 describe('the identity (hash) pass reads one file at a time', () => {
   it('HASH_CONCURRENCY is 1 and is what the pass uses', () => {
     const src = readFileSync(new URL('../../src/platform/source-fsaccess/library.ts', import.meta.url), 'utf8')
-    expect(src).toMatch(/export const HASH_CONCURRENCY = 1\n/)
+    expect(src).toMatch(/export const HASH_CONCURRENCY = 1\r?\n/)
     expect(src).toContain('Math.min(HASH_CONCURRENCY, total) }, hasher)')
   })
 })
