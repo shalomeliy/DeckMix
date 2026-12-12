@@ -11,8 +11,8 @@ import type { DeckId, MixReplay, PadMode } from '@/core/types'
 import { activeTransition } from '@/controls/state'
 import { pressSamplerPad } from '@/controls/sampler'
 import { quantizeIfOn } from '@/controls/beatgrid'
+import { syncPhaseDeltaSec } from '@/controls/sync'
 import {
-  syncPhaseDeltaSec,
   deckHandoffSide,
   refuseTooLateEntry,
   startAutoTransitionOnPhrase,

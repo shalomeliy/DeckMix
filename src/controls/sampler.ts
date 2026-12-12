@@ -18,7 +18,8 @@ import { exportSamplerBankWithRecordings, importSamplerBankWithRecordings } from
 import { useStore } from '@/app/state/store'
 import type { Track } from '@/core/types'
 import { cfg } from '@/controls/state'
-import { ensureSyncLoop, initAudio } from '@/controls'
+import { ensureSyncLoop } from '@/controls/sync'
+import { initAudio } from '@/controls'
 
 // ————————————————————————————————————————————————————————————————
 // Sampler bank (v0.6.0) — one global 16-slot bank, reached from either

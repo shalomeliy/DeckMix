@@ -8,7 +8,8 @@ import { setChannelVolume, setCrossfader, setEq, setFilter } from '@/controls/mi
 import { pressHotCue, pressLoopPad } from '@/controls/pads'
 import { tapTempo } from '@/controls/beatgrid'
 import { setTempo } from '@/controls/tempo-key'
-import { syncDeck, pause, play } from '@/controls'
+import { syncDeck } from '@/controls/sync'
+import { pause, play } from '@/controls'
 
 // ————————————————————————————————————————————————————————————————
 // Natural-language control (v0.5.5) — text only, no voice this version.
