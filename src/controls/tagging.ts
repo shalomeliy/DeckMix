@@ -49,7 +49,8 @@ import { TagPlayer } from '@/platform/audio-webaudio/tag-player'
 import { useStore } from '@/app/state/store'
 import type { BeatGrid, DeckId } from '@/core/types'
 import { tempoByHandOnDeck } from '@/controls/state'
-import { markOwnerChecked, applySavedGridResult, loadGridCorrection, initAudio } from '@/controls'
+import { markOwnerChecked } from '@/controls/bar-one-queue'
+import { applySavedGridResult, loadGridCorrection, initAudio } from '@/controls'
 
 // ————————————————————————————————————————————————————————————————
 // Tagging (v0.9.0; the "1" on the waveform since v0.9.1) — Shalom marks the
