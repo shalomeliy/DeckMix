@@ -10,8 +10,8 @@ import { useStore } from '@/app/state/store'
 import type { DeckId, MixReplay, PadMode } from '@/core/types'
 import { activeTransition } from '@/controls/state'
 import { pressSamplerPad } from '@/controls/sampler'
+import { quantizeIfOn } from '@/controls/beatgrid'
 import {
-  quantizeIfOn,
   syncPhaseDeltaSec,
   deckHandoffSide,
   refuseTooLateEntry,
