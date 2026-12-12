@@ -8,7 +8,21 @@
 src/
   main.tsx              נקודת הכניסה
   controls.ts           ★ שכבת הפעולות המשותפת ל‑UI ול‑MIDI. כל פעולת משתמש עוברת פה.
-                        יושב מחוץ לשלוש השכבות בכוונה.
+                        יושב מחוץ לשלוש השכבות בכוונה. מאז v0.12.19 רק `export *`.
+  controls/             הפעולות עצמן, קובץ לכל נושא:
+    state.ts            מצב ששני קבצים או יותר חולקים
+    engine.ts           הפעלת השמע וההגדרות
+    load.ts             טעינה והוצאה מדק, כולל הגריד והמהירות השמורים
+    transport.ts        play/cue/seek, scratch, jog, nudge
+    tempo-key.ts        טמפו, key lock, key sync
+    sync.ts             SYNC, master, glide
+    beatgrid.ts         תיקון גריד, quantize, tap
+    pads.ts             hot cue, לולאות, מצבי פדים
+    sampler.ts fx.ts mixer.ts recording.ts mix-log.ts
+    transition/         המעבר האוטומטי: types, eq, start, finish, rating
+    library.ts          בחירה, סינון, מיון, פענוח מראש
+    vocal-marks.ts sample-marks.ts bar-one-queue.ts structure-queue.ts
+    track-meta.ts crates.ts tagging.ts ai.ts
 
   core/                 TS טהור. בלי React, בלי DOM, בלי AudioContext, בלי Web MIDI.
     types.ts            טיפוסים משותפים (DeckState, MixerState, Track, ...)
