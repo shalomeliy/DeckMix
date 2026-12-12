@@ -7,7 +7,8 @@ import { acknowledgeAiWarning as acknowledgeAiWarning_idb, hasAcknowledgedAiWarn
 import { setChannelVolume, setCrossfader, setEq, setFilter } from '@/controls/mixer'
 import { pressHotCue, pressLoopPad } from '@/controls/pads'
 import { tapTempo } from '@/controls/beatgrid'
-import { setTempo, syncDeck, pause, play } from '@/controls'
+import { setTempo } from '@/controls/tempo-key'
+import { syncDeck, pause, play } from '@/controls'
 
 // ————————————————————————————————————————————————————————————————
 // Natural-language control (v0.5.5) — text only, no voice this version.
