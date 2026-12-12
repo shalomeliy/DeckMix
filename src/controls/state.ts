@@ -1,7 +1,7 @@
 import { type Settings, DEFAULTS } from '@/core/settings'
 import type { DeckId, Track } from '@/core/types'
 import { MixLogger, type DeckLetter } from '@/core/mix-log'
-import type { ActiveTransition } from '@/controls'
+import type { ActiveTransition } from '@/controls/transition/types'
 import type { StructureMark } from '@/core/song-structure'
 
 /**
