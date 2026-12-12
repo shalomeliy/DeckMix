@@ -11,7 +11,7 @@ import { masterPlayingBpm } from '@/controls/sampler'
 import { cancelTempoGlide, followGlidingMaster } from '@/controls/sync'
 import type { ActiveTransition } from '@/controls/transition/types'
 import { cancelTransitionIfOutgoingDeckTouched } from '@/controls/transition/finish'
-import { withPlayRate } from '@/controls'
+import { withPlayRate } from '@/controls/load'
 
 /**
  * v0.9.20: key lock on one deck. The first press builds the stretch (`engine.ensureKeyLock`); when that fails the button stays off and the

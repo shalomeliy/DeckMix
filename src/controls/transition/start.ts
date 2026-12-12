@@ -50,7 +50,7 @@ import { syncDeck, syncPhaseDeltaSec } from '@/controls/sync'
 import type { ActiveTransition } from '@/controls/transition/types'
 import { applyMixEq, channelEq, KICK_METER_SETTLE_SEC } from '@/controls/transition/eq'
 import { cancelTransition, finishTransition, formatMinSec } from '@/controls/transition/finish'
-import { loadTrackToDeck } from '@/controls'
+import { loadTrackToDeck } from '@/controls/load'
 
 /**
  * v0.8.14: a click on the "Excellent matches" strip (`Library.tsx`) — unlike

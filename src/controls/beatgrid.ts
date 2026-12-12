@@ -4,7 +4,7 @@ import { bpmFromTaps, doubleGrid, halveGrid, quantizeToGrid, setDownbeatAt, shif
 import { useStore } from '@/app/state/store'
 import type { DeckId } from '@/core/types'
 import { tempoByHandOnDeck } from '@/controls/state'
-import { gridEditAllowed, persistGridCorrection } from '@/controls'
+import { gridEditAllowed, persistGridCorrection } from '@/controls/load'
 
 // ————————————————————————————————————————————————————————————————
 // Manual beat-grid correction (v0.3.0). No FLX4 control is bound to any of

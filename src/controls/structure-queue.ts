@@ -25,7 +25,7 @@ import { ownerCheckedHashes, waitForDeckGrid } from '@/controls/bar-one-queue'
 import { sampleNotice } from '@/controls/sample-marks'
 import { barSecOf } from '@/controls/transition/start'
 import { seekDeck, togglePlay } from '@/controls/transport'
-import { loadTrackToDeck } from '@/controls'
+import { loadTrackToDeck } from '@/controls/load'
 
 function structNotice(text: string, tone: 'warn' | 'info' = 'warn') {
   useStore.getState().setNotice({ text, tone, source: 'grid' })
