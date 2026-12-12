@@ -1,7 +1,7 @@
 import { engine } from '@/platform/audio-webaudio/engine'
 import { getFxBank, saveFxBank, type StoredFxBank } from '@/platform/fx-idb/store'
 import { useStore, type FxState } from '@/app/state/store'
-import { masterPlayingBpm } from '@/controls'
+import { masterPlayingBpm } from '@/controls/sampler'
 
 export function setFxEffect(rack: 0 | 1, effect: number) {
   // A refused switch (Reverb unavailable) must not be recorded as selected
