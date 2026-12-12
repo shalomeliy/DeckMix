@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { git, read, requireGit } from './repo.ts'
+import { controlsSources, git, read, requireGit } from './repo.ts'
 
 /**
  * v0.8.19 renamed the app from SoundGrid to DeckMix. "SoundGrid" is very
@@ -102,7 +102,7 @@ describe('the product is called DeckMix', () => {
   })
 
   it('files the owner saves are named deckmix-*', () => {
-    const controls = read('src/controls.ts')
+    const controls = controlsSources().join('\n')
     expect(controls).toContain('deckmix-recording-')
     expect(controls).toContain('deckmix-setlist-')
     expect(read('src/platform/sampler-bank-fsaccess/store.ts')).toContain(`'deckmix-sampler-bank'`)

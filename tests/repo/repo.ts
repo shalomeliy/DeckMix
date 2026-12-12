@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process'
-import { readdirSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -7,6 +7,20 @@ import { fileURLToPath } from 'node:url'
 export const ROOT = fileURLToPath(new URL('../..', import.meta.url))
 
 export const read = (rel: string): string => readFileSync(join(ROOT, rel), 'utf8')
+
+/**
+ * The control surface as text, for the tests that pin a call site by its source: `src/controls.ts` plus every file under
+ * `src/controls/`. Line endings are normalised, because a checkout on Windows is CRLF and a regex with `\n` would miss.
+ */
+export function controlsSources(): string[] {
+  const walk = (dir: string): string[] =>
+    existsSync(join(ROOT, dir))
+      ? readdirSync(join(ROOT, dir), { withFileTypes: true }).flatMap((e) =>
+          e.isDirectory() ? walk(`${dir}/${e.name}`) : e.name.endsWith('.ts') ? [`${dir}/${e.name}`] : [],
+        )
+      : []
+  return ['src/controls.ts', ...walk('src/controls').sort()].map((f) => read(f).replace(/\r\n/g, '\n'))
+}
 
 /**
  * stderr is captured rather than inherited: `cat-file` on an unknown object
