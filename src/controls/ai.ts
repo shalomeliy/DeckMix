@@ -4,19 +4,8 @@ import type { AIMessage, AIToolCall } from '@/core/ports/ai'
 import type { DeckId } from '@/core/types'
 import { aiLocalProvider } from '@/platform/ai-local'
 import { acknowledgeAiWarning as acknowledgeAiWarning_idb, hasAcknowledgedAiWarning } from '@/platform/ai-local/warningAck'
-import {
-  setChannelVolume,
-  setCrossfader,
-  setEq,
-  setFilter,
-  pressHotCue,
-  pressLoopPad,
-  tapTempo,
-  setTempo,
-  syncDeck,
-  pause,
-  play,
-} from '@/controls'
+import { setChannelVolume, setCrossfader, setEq, setFilter } from '@/controls/mixer'
+import { pressHotCue, pressLoopPad, tapTempo, setTempo, syncDeck, pause, play } from '@/controls'
 
 // ————————————————————————————————————————————————————————————————
 // Natural-language control (v0.5.5) — text only, no voice this version.
