@@ -30,7 +30,7 @@ import { encodeWav } from '@/core/wav'
 import { saveMasterRecording, saveSplitMasterRecording } from '@/platform/recorder-fsaccess/writer'
 import { formatSetHistory } from '@/core/set-history'
 import { saveSetHistoryText, saveTagsJson, saveMixLogJson } from '@/platform/history-export-fsaccess/writer'
-import { MixLogger, type DeckLetter } from '@/core/mix-log'
+import { MixLogger } from '@/core/mix-log'
 import { appendMixLogChunk, listMixLogSessions, readMixLogSession } from '@/platform/mixlog-idb/store'
 import {
   BEATGRID_NUDGE_SEC,
@@ -59,14 +59,62 @@ import {
   nextBarLineSec,
 } from '@/core/beatgrid'
 import { exitWaitStatus, phaseAlignedEntrySec } from '@/core/transition'
-import { catchUpFactor, kickLockStep, KICK_LOCK_MAX_BARS, KICK_LOCK_SEC, KICK_LOCK_SETTLE_SEC, KICK_LOCK_KEEP_START_SEC, KICK_LOCK_NUDGE_SEC, KICK_LOCK_PLAIN_SHIFT_BARS } from '@/core/kick-lock'
-import { AUTO_MIX_CROSSFADER_CURVE, eqMixFrame, incomingUnderA, plainEqMixPlan, type BassSwapStyle, type EqBand, type EqBands, type EqMixPlan } from '@/core/eq-mix'
+import {
+  catchUpFactor,
+  kickLockStep,
+  KICK_LOCK_MAX_BARS,
+  KICK_LOCK_SEC,
+  KICK_LOCK_SETTLE_SEC,
+  KICK_LOCK_KEEP_START_SEC,
+  KICK_LOCK_NUDGE_SEC,
+  KICK_LOCK_PLAIN_SHIFT_BARS,
+} from '@/core/kick-lock'
+import {
+  AUTO_MIX_CROSSFADER_CURVE,
+  eqMixFrame,
+  incomingUnderA,
+  plainEqMixPlan,
+  type BassSwapStyle,
+  type EqBand,
+  type EqBands,
+  type EqMixPlan,
+} from '@/core/eq-mix'
 import { energyProfileOf, joinWithoutCut, riseCutByQuietEntry } from '@/core/rise-guard'
-import { HANDOFF_NEEDS_STRAIGHT_SYNC, MIN_BARS_AFTER_MIX, bVoiceStarts, enoughSongAfterMix, firstVoiceInSec, handoffEndInB, handoffSide, nextPhraseStartSec, planHandoff, plainMixEndInB, type BVoiceStart, type HandoffPlan, type HandoffSide } from '@/core/vocal-handoff'
-import { SWAP_CROSSFADER_CURVE, planVocalSwap, swapEntries, swapIncoming, vocalSwapFrame, type SwapEntry, type VocalSwapPlan } from '@/core/vocal-swap-mix'
+import {
+  HANDOFF_NEEDS_STRAIGHT_SYNC,
+  MIN_BARS_AFTER_MIX,
+  bVoiceStarts,
+  enoughSongAfterMix,
+  firstVoiceInSec,
+  handoffEndInB,
+  handoffSide,
+  nextPhraseStartSec,
+  planHandoff,
+  plainMixEndInB,
+  type BVoiceStart,
+  type HandoffPlan,
+  type HandoffSide,
+} from '@/core/vocal-handoff'
+import {
+  SWAP_CROSSFADER_CURVE,
+  planVocalSwap,
+  swapEntries,
+  swapIncoming,
+  vocalSwapFrame,
+  type SwapEntry,
+  type VocalSwapPlan,
+} from '@/core/vocal-swap-mix'
 import { findTransitionCandidates, resolveExitPointSec } from '@/core/structure'
 import { setGenreOverrideByHash } from '@/platform/genre-overrides-idb/store'
-import { MIN_REGION_SEC, barLineAtOrBeforeSec, closeOpenMark, drawnBarGrid, moveRegionEdge, undoLastEnd, type VocalManualTag } from '@/core/sound/vocal-manual'
+import {
+  MIN_REGION_SEC,
+  barLineAtOrBeforeSec,
+  closeOpenMark,
+  drawnBarGrid,
+  moveRegionEdge,
+  undoLastEnd,
+  type VocalManualTag,
+} from '@/core/sound/vocal-manual'
 import { deleteVocalManual, getAllVocalManual, getVocalManual, putVocalManual } from '@/platform/vocal-manual-idb/store'
 import { deleteVocalStrip } from '@/platform/vocal-strip-idb/store'
 import {
@@ -95,11 +143,7 @@ import {
   rememberPlayRatePath,
   setPlayRate,
 } from '@/platform/track-meta-idb/store'
-import {
-  deleteCrateRecord,
-  saveCrate,
-  type CrateRecord,
-} from '@/platform/crates-idb/store'
+import { deleteCrateRecord, saveCrate, type CrateRecord } from '@/platform/crates-idb/store'
 import { matchesColumnFilters, normalizeFilter, type ColumnFilters, type FilterColumn } from '@/core/library-filter'
 import { matchesSearch, type SearchColumn } from '@/core/library-search'
 import { sortTracks } from '@/core/library-sort'
@@ -108,7 +152,16 @@ import { clearTempo, getTempo } from '@/platform/tempo-idb/store'
 import { getAllGridCorrections, getGridCorrection, putGridCorrection } from '@/platform/grid-corrections-idb/store'
 import { compareGrid, gridCheckExportText, type DriftRow } from '@/core/grid-drift'
 import { barLineAtNearestBeat, checkStartSec, nextInQueue, queueOrder, queueRemaining } from '@/core/bar-one-queue'
-import { STRUCTURE_TARGET, currentRoundMarks, inStructureGenre, singingSpan, snapToBar, structureHintV2, structureMarksExportText, structureQueueOrder, type StructureMark } from '@/core/song-structure'
+import {
+  STRUCTURE_TARGET,
+  currentRoundMarks,
+  inStructureGenre,
+  singingSpan,
+  snapToBar,
+  structureHintV2,
+  structureMarksExportText,
+  structureQueueOrder,
+} from '@/core/song-structure'
 import { getAllStructureMarks, putStructureMark } from '@/platform/structure-marks-idb/store'
 import { ownerCorrection, reconcileSavedGrid, resolveGridCorrection } from '@/core/grid-corrections'
 import { getExcellentPoints, markExcellent } from '@/platform/mix-ratings-idb/store'
@@ -117,14 +170,20 @@ import { entriesOf, hasEntryNear } from '@/core/pair-entries'
 import { SAME_BAD_WINDOW_SEC } from '@/core/bad-mixes'
 import { clearBadMixes, markBadMix } from '@/platform/mix-bad-idb/store'
 import { clock } from '@/platform/clock-audio'
-import { analyseDeckTrackNow, inBackgroundPass, readOriginalTempoKey, readTagBpm, readTrackData } from '@/platform/source-fsaccess/library'
+import {
+  analyseDeckTrackNow,
+  inBackgroundPass,
+  readOriginalTempoKey,
+  readTagBpm,
+  readTrackData,
+} from '@/platform/source-fsaccess/library'
 import { analysisCacheKey } from '@/core/analysis-cache'
 import { detectedKeyFields } from '@/core/key-detect'
 import { applyOwnerMeta, clearOwnerMeta, fillDetectedKey, labelAgrees, withLatestKey } from '@/core/tag-merge'
 import type { ParsedKey } from '@/core/key-parse'
 import { hashBytes, hashFile } from '@/platform/source-fsaccess/hash'
 import { settings } from '@/platform/settings-idb/store'
-import { DEFAULTS, FIELD_BY_KEY, secPerRev, type Settings } from '@/core/settings'
+import { FIELD_BY_KEY, secPerRev } from '@/core/settings'
 import { heardSemitones, KEY_SYNC_AUTO_MAX_SEMITONES, KEY_SYNC_MAX_SEMITONES, planKeySync, shiftCamelot } from '@/core/key-sync'
 import { GLIDE_BACK_SEC, glideTempoAt, masterHasGone } from '@/core/tempo-glide'
 import {
@@ -150,7 +209,16 @@ import {
   vocalRound2Clips,
   vocalExtraSpotsSec,
 } from '@/core/tagging'
-import { getAllTags, putDecideTag, putFreshTag, putMarkTag, putVocalMarksTag, putVocalReviewTag, putVocalTag, type AllTags } from '@/platform/tagging-idb/store'
+import {
+  getAllTags,
+  putDecideTag,
+  putFreshTag,
+  putMarkTag,
+  putVocalMarksTag,
+  putVocalReviewTag,
+  putVocalTag,
+  type AllTags,
+} from '@/platform/tagging-idb/store'
 import { TagPlayer } from '@/platform/audio-webaudio/tag-player'
 import {
   isOrdinalLabel,
@@ -161,18 +229,8 @@ import {
   shouldTriggerMixEntry,
 } from '@/core/hotcues'
 import { AI_TOOL_CATALOG, validateToolCall } from '@/core/ai/toolCatalog'
-import {
-  isSamplerMode,
-  isSamplerSlotOccupied,
-  samplerSyncRate,
-  SAMPLER_SLOT_COUNT,
-  type SamplerMode,
-} from '@/core/sampler'
-import {
-  deleteRecordingBlob,
-  getRecordingBlob,
-  saveRecordingBlob,
-} from '@/platform/sampler-recordings-idb/store'
+import { isSamplerMode, isSamplerSlotOccupied, samplerSyncRate, SAMPLER_SLOT_COUNT, type SamplerMode } from '@/core/sampler'
+import { deleteRecordingBlob, getRecordingBlob, saveRecordingBlob } from '@/platform/sampler-recordings-idb/store'
 import {
   exportSamplerBankToFile,
   getSamplerBank,
@@ -180,10 +238,7 @@ import {
   saveSamplerBank,
   type StoredSamplerBank,
 } from '@/platform/sampler-idb/store'
-import {
-  exportSamplerBankWithRecordings,
-  importSamplerBankWithRecordings,
-} from '@/platform/sampler-bank-fsaccess/store'
+import { exportSamplerBankWithRecordings, importSamplerBankWithRecordings } from '@/platform/sampler-bank-fsaccess/store'
 import { getFxBank, saveFxBank, type StoredFxBank } from '@/platform/fx-idb/store'
 import { getLibraryExpanded, saveLibraryExpanded } from '@/platform/layout-idb/store'
 import { pressFlash } from '@/app/state/flash'
@@ -195,10 +250,21 @@ import { canLookUp, lookupTerm, onlineOptions } from '@/core/online-artist'
 import { itunesLookup } from '@/platform/artist-lookup-itunes/lookup'
 import type { BeatGrid, BpmOrigin, DeckId, MixReplay, PadMode, Track } from '@/core/types'
 import { aiLocalProvider } from '@/platform/ai-local'
+import { acknowledgeAiWarning as acknowledgeAiWarning_idb, hasAcknowledgedAiWarning } from '@/platform/ai-local/warningAck'
 import {
-  acknowledgeAiWarning as acknowledgeAiWarning_idb,
-  hasAcknowledgedAiWarning,
-} from '@/platform/ai-local/warningAck'
+  cfg,
+  predecodeWanted,
+  predecodeTimer,
+  activeTransition,
+  deckAnalysisPending,
+  tempoByHandOnDeck,
+  tempoGlides,
+  type MixLogRun,
+  mixLogRun,
+  barOneQ,
+  structQ,
+} from '@/controls/state'
+
 
 /**
  * The control surface shared by the on-screen UI and the MIDI mapping layer.
@@ -206,25 +272,14 @@ import {
  * stay in sync.
  */
 
-/**
- * The user's settings, held in a plain local and refreshed on change.
- *
- * **Not read from the store per call, and that is a performance decision with
- * a scar behind it.** The FLX4 sends ~670 jog messages a second and every one
- * lands in `jogTurn`; the first version of the jog readout did per-message work
- * and could plausibly have starved the render loop that draws the playhead.
- * A subscription costs one assignment per *change* instead of a lookup per
- * *tick*, and the port is documented to be used exactly this way.
- */
-let cfg: Settings = DEFAULTS
 settings.subscribe((v) => {
-  const prev = cfg
-  cfg = v
+  const prev = cfg.current
+  cfg.current = v
   // v0.9.66: off frees the slot at once (80–230 MB); on starts from the row already selected.
   if (prev.predecodeNext && !v.predecodeNext) {
-    predecodeWanted = null
-    if (predecodeTimer) clearTimeout(predecodeTimer)
-    predecodeTimer = null
+    predecodeWanted.current = null
+    if (predecodeTimer.current) clearTimeout(predecodeTimer.current)
+    predecodeTimer.current = null
     clearPredecoded()
   } else if (!prev.predecodeNext && v.predecodeNext) {
     // An old "not decoded ahead" from before it was switched off is about a song the owner may have left long ago.
@@ -374,7 +429,7 @@ export async function loadTrackToDeck(deckId: DeckId, track: Track) {
   // currently `playing`, but a transition can involve a deck this check
   // doesn't cover on its own, so cancel outright rather than let the load
   // proceed underneath it.
-  if (activeTransition && (deckId === activeTransition.fromDeckId || deckId === activeTransition.toDeckId)) {
+  if (activeTransition.current && (deckId === activeTransition.current.fromDeckId || deckId === activeTransition.current.toDeckId)) {
     cancelTransition()
   }
   patchDeck(deckId, { loading: true })
@@ -507,7 +562,7 @@ export async function loadTrackToDeck(deckId: DeckId, track: Track) {
   // "First cue point" (Settings › Feel › On track load) means this saved CUE
   // point — the one thing `onLoadPlayhead` had nothing to read before this
   // version (core/settings.ts's `pending` note on the field, now resolved).
-  const startSec = cfg.onLoadPlayhead === 'firstCue' ? cuePointSec : 0
+  const startSec = cfg.current.onLoadPlayhead === 'firstCue' ? cuePointSec : 0
   // Load the deck the moment decode finishes — never wait on analysis to let
   // the owner hear the track (v0.4.0: a not-yet-analyzed or failed-analysis
   // track still plays, per the owner's explicit decision; see
@@ -784,7 +839,7 @@ export function ejectDeck(deckId: DeckId) {
   const refuse = (text: string) => setNotice({ text, tone: 'warn', source: 'load' })
   if (st.playing) return refuse(`Deck ${deckId} is playing — pause it before ejecting.`)
   if (st.loading) return refuse(`Deck ${deckId} is still loading — try again in a moment.`)
-  if (activeTransition && (activeTransition.fromDeckId === deckId || activeTransition.toDeckId === deckId)) {
+  if (activeTransition.current && (activeTransition.current.fromDeckId === deckId || activeTransition.current.toDeckId === deckId)) {
     return refuse(`Deck ${deckId} is part of a running transition — cancel it before ejecting.`)
   }
   // Same "just left a deck" treatment `loadTrackToDeck` gives a replaced
@@ -955,7 +1010,7 @@ function maybeAutoMaster(deckId: DeckId) {
  * and it leaves the outgoing deck playing.
  */
 function blockStopOfOutgoingDeck(deckId: DeckId): boolean {
-  if (!activeTransition || deckId !== activeTransition.fromDeckId) return false
+  if (!activeTransition.current || deckId !== activeTransition.current.fromDeckId) return false
   const waiting = useStore.getState().activeTransition
   useStore.getState().setNotice({
     text: waiting?.waitingUntilSec != null
@@ -979,7 +1034,7 @@ export function togglePlay(deckId: DeckId) {
   // right back to playing, undoing the very pause the user pressed for. The
   // outgoing deck is untouched by a cancel, so its own toggle below still
   // runs normally.
-  const wasIncomingDeckOfTransition = activeTransition?.toDeckId === deckId
+  const wasIncomingDeckOfTransition = activeTransition.current?.toDeckId === deckId
   cancelTransitionIfEitherDeckTouched(deckId)
   if (wasIncomingDeckOfTransition) {
     // The Cancel button just vanished and the deck may still be silent (a
@@ -1054,14 +1109,6 @@ export function cue(deckId: DeckId) {
   }
 }
 
-/**
- * Which deck's own analysis is still running, by track id. A grid set in
- * that window is built on the tag's rounded bpm and no detected phase; saved
- * as the owner's, it would then beat the real analysis on every later load,
- * marked as checked (v0.8.23 review). So those edits are refused, out loud.
- */
-const deckAnalysisPending: Record<DeckId, string | null> = { A: null, B: null }
-
 type SavedGridResult = { grid: BeatGrid; tempoByHand: boolean } | { problem: string } | null
 
 /**
@@ -1106,12 +1153,6 @@ function bpmOriginOf(a: {
   const from = a.savedBpm != null ? 'saved' : a.tagAgrees || a.row.bpm == null ? 'detected' : owner != null ? 'owner' : 'list'
   return { from, recountedTo: a.recountedTo, saved: a.savedBpm, owner, tag: a.tagBpm, detected: a.detectedBpm }
 }
-
-/**
- * Whether the saved grid now on each deck had its tempo set by hand (`GridCorrection.tempoByHand`). Read at load, set by ÷2/×2/Tap, and
- * written back with every later save from that deck — a nudge after a ÷2 must not quietly turn the ÷2 into "not by hand".
- */
-const tempoByHandOnDeck: Record<DeckId, boolean> = { A: false, B: false }
 
 /**
  * The saved grid to use at load, counted the way the track is labelled (v0.9.45, `reconcileSavedGrid`). The label is the BPM the owner
@@ -1365,7 +1406,7 @@ export function jogTurn(deckId: DeckId, ticks: number) {
   cancelTransitionIfEitherDeckTouched(deckId)
 
   if (!deck.scratching) {
-    const amount = Math.max(-0.5, Math.min(0.5, ticks * cfg.bendPerTick))
+    const amount = Math.max(-0.5, Math.min(0.5, ticks * cfg.current.bendPerTick))
     if (!deck.playing) {
       // The decision (30/08, with the owner): a stopped deck does nothing on the
       // rim — there is no speed to bend. It says so rather than looking broken.
@@ -1384,9 +1425,9 @@ export function jogTurn(deckId: DeckId, ticks: number) {
     jogState[deckId] = { time: now, rate: prev?.rate ?? 0 }
     return
   }
-  const revs = ticks / cfg.jogTicksPerRev
-  const instant = (revs * secPerRev(cfg.platterRpm)) / dt
-  const smoothed = (prev?.rate ?? 0) + (instant - (prev?.rate ?? 0)) * cfg.jogSmoothing
+  const revs = ticks / cfg.current.jogTicksPerRev
+  const instant = (revs * secPerRev(cfg.current.platterRpm)) / dt
+  const smoothed = (prev?.rate ?? 0) + (instant - (prev?.rate ?? 0)) * cfg.current.jogSmoothing
   const rate = Math.max(-JOG_MAX_RATE, Math.min(JOG_MAX_RATE, smoothed))
   jogState[deckId] = { time: now, rate }
   deck.scratchRate(rate)
@@ -1464,14 +1505,14 @@ async function autoKeySync(t: ActiveTransition, noticeBefore: AppState['notice']
   if (!(max > 0) || useStore.getState().decks[deckId].keySyncShift != null) return
   const lockWasOn = engine.decks[deckId].keyLock
   const said = await keySync(deckId, max, () =>
-    activeTransition !== t
+    activeTransition.current !== t
       ? 'המעבר לא רץ יותר, אז הסולם לא הותאם.'
       // The first key lock load finished after B came in: switching the stretch in now is a jump in a song already fading up.
       : engine.decks[deckId].playing
         ? 'Key lock נטען רק אחרי שהשיר נכנס, אז הסולם לא הותאם הפעם. במעבר הבא זה כבר יעבוד.'
         : null,
   )
-  if (activeTransition === t && useStore.getState().decks[deckId].keySyncShift != null) t.autoKey = { lockWasOn }
+  if (activeTransition.current === t && useStore.getState().decks[deckId].keySyncShift != null) t.autoKey = { lockWasOn }
   if (!said) return
   // Anything put up since the transition started is this transition's — its own warning, a cancel, a give-up — and gets the key result
   // added to it. What was up before is someone else's, and is replaced rather than mixed into.
@@ -1615,11 +1656,11 @@ export function nudgeDeck(deckId: DeckId, deltaSec: number) {
  * waveform.
  */
 export function waveformMouseAllowed(deckId: DeckId): boolean {
-  if (cfg.waveformMouseInSync !== 'blocked') return true
+  if (cfg.current.waveformMouseInSync !== 'blocked') return true
   const { decks, setNotice } = useStore.getState()
   const inMix =
-    !!activeTransition &&
-    (deckId === activeTransition.fromDeckId || deckId === activeTransition.toDeckId)
+    !!activeTransition.current &&
+    (deckId === activeTransition.current.fromDeckId || deckId === activeTransition.current.toDeckId)
   if (!inMix && !decks[deckId].syncActive) return true
   setNotice({
     text: `Deck ${deckId} is ${inMix ? 'in an automatic mix' : 'in SYNC'} — the waveform is locked. Settings → "Mouse on the waveform during SYNC" unlocks it.`,
@@ -1939,10 +1980,10 @@ export function pressHotCue(deckId: DeckId, index: number) {
     if (cue!.mix && replayMixEntry(otherDeckId, deckId, cue!.mix)) return
     if (refuseTooLateEntry(deckId, cue!.positionSec, songEndSec(decks[deckId].audibleEndSec, decks[deckId].durationSec), decks[deckId].beatGrid, 'sync')) return
     // The same start as the panel's click (v0.9.17: on A's next phrase start, not its next bar).
-    const before = activeTransition
+    const before = activeTransition.current
     startAutoTransitionOnPhrase(otherDeckId, deckId, cue!.positionSec)
     // Only when the plain mix did start: a refusal's own notice stays as it is.
-    if (cue!.mix && activeTransition && activeTransition !== before) {
+    if (cue!.mix && activeTransition.current && activeTransition.current !== before) {
       const was = useStore.getState().notice?.text
       useStore.getState().setNotice({
         text: `הפד נשמר מ${cue!.mix.type === 'swap' ? 'החלפת השירה' : 'מסירת השירה'}, אבל סימוני השירה של דק ${deckId} השתנו ואין יותר שורה כזו — רץ מעבר רגיל במקום.${was ? ` ${was}` : ''}`,
@@ -2670,7 +2711,7 @@ export function setSamplerSyncEnabled(index: number, on: boolean) {
   patchSamplerSlot(index, { syncEnabled: on })
   if (slot.playing) {
     const master = masterDeckId ? decks[masterDeckId] : null
-    const masterBpm = master?.bpm ? master.bpm * deckRate(master.baseRate, master.tempo, cfg.tempoRange) : null
+    const masterBpm = master?.bpm ? master.bpm * deckRate(master.baseRate, master.tempo, cfg.current.tempoRange) : null
     engine.sampler.setRate(index, samplerSyncRate(masterBpm, slot.bpm, on))
     if (on && slot.mode === 'loop') ensureSyncLoop()
   }
@@ -2746,7 +2787,7 @@ function pressSamplerPadNow(index: number): () => void {
     return () => {}
   }
   const master = masterDeckId ? decks[masterDeckId] : null
-  const masterBpm = master?.bpm ? master.bpm * deckRate(master.baseRate, master.tempo, cfg.tempoRange) : null
+  const masterBpm = master?.bpm ? master.bpm * deckRate(master.baseRate, master.tempo, cfg.current.tempoRange) : null
   const rate = samplerSyncRate(masterBpm, slot.bpm, slot.syncEnabled)
 
   switch (slot.mode) {
@@ -2791,7 +2832,7 @@ export function toggleSamplerCueMonitor() {
 function masterPlayingBpm(): number | null {
   const { decks, masterDeckId } = useStore.getState()
   const master = masterDeckId ? decks[masterDeckId] : null
-  return master?.bpm ? master.bpm * deckRate(master.baseRate, master.tempo, cfg.tempoRange) : null
+  return master?.bpm ? master.bpm * deckRate(master.baseRate, master.tempo, cfg.current.tempoRange) : null
 }
 
 export function setFxEffect(rack: 0 | 1, effect: number) {
@@ -3119,10 +3160,10 @@ export function setChannelVolume(deckId: DeckId, v: number) {
 
 export function setEq(deckId: DeckId, band: 'low' | 'mid' | 'high', v: number) {
   // v0.9.16/v0.9.18: a knob turned by hand during a transition is his from then on — the transition stops moving it and will not put it back.
-  const e = activeTransition?.eq
+  const e = activeTransition.current?.eq
   if (e) {
-    if (deckId === activeTransition!.fromDeckId) e.byHand.from.add(band)
-    if (deckId === activeTransition!.toDeckId) e.byHand.to.add(band)
+    if (deckId === activeTransition.current!.fromDeckId) e.byHand.from.add(band)
+    if (deckId === activeTransition.current!.toDeckId) e.byHand.to.add(band)
   }
   engine.decks[deckId].setEq(band, v)
   const key = band === 'low' ? 'eqLow' : band === 'mid' ? 'eqMid' : 'eqHigh'
@@ -3140,7 +3181,7 @@ export function setCrossfader(v: number) {
   // drag mid-transition takes the fader over cleanly instead of fighting the
   // autonomous fade, which drives the crossfader every frame via
   // `engine.setCrossfader` directly and never through this function.
-  if (activeTransition) cancelTransitionByHand('the crossfader was moved')
+  if (activeTransition.current) cancelTransitionByHand('the crossfader was moved')
   engine.setCrossfader(v)
   useStore.getState().patchMixer({ crossfader: v })
 }
@@ -3358,22 +3399,6 @@ const MIXLOG_TICK_MS = 50
 const MIXLOG_CHUNK_MS = 30_000
 const POS_EVERY_MS = 1000
 
-interface MixLogRun {
-  logger: MixLogger
-  id: string
-  startedAt: number
-  savedUpTo: number
-  chunk: number
-  lastChunkAt: number
-  lastPosAt: number
-  timer: number
-  prev: { playing: Record<DeckLetter, boolean>; hash: Record<DeckLetter, string | null>; mix: boolean }
-  /** Set by `cancelTransition` so the next "transition gone" is logged as a cancel and not as a normal end. */
-  cancelled: boolean
-  failed: boolean
-}
-let mixLogRun: MixLogRun | null = null
-
 function mixTypeOf(t: NonNullable<AppState['activeTransition']>): string {
   return t.swap ? 'swap' : t.handoffSec != null ? 'handoff' : t.onPhrase ? 'phrase' : t.waitingUntilSec != null ? 'pair-replay' : 'plain'
 }
@@ -3438,7 +3463,7 @@ async function persistMixLog(run: MixLogRun) {
 }
 
 export function startMixLog(): void {
-  if (mixLogRun) return
+  if (mixLogRun.current) return
   const startedAt = Date.now()
   const origin = performance.now()
   const logger = new MixLogger(() => Math.round(performance.now() - origin))
@@ -3448,7 +3473,7 @@ export function startMixLog(): void {
     lastChunkAt: performance.now(), lastPosAt: -Infinity, timer: 0,
     prev: { playing: { A: false, B: false }, hash: { A: null, B: null }, mix: false }, cancelled: false, failed: false,
   }
-  mixLogRun = run
+  mixLogRun.current = run
   // a mix that is already running when the switch goes on starts the log from its own beginning-state, not as a phantom "start"
   run.prev.mix = st.activeTransition != null
   run.timer = window.setInterval(() => mixLogSample(run), MIXLOG_TICK_MS)
@@ -3456,9 +3481,9 @@ export function startMixLog(): void {
 }
 
 export async function stopMixLog(): Promise<void> {
-  const run = mixLogRun
+  const run = mixLogRun.current
   if (!run) return
-  mixLogRun = null
+  mixLogRun.current = null
   window.clearInterval(run.timer)
   run.logger.flush()
   await persistMixLog(run)
@@ -3472,7 +3497,7 @@ export async function stopMixLog(): Promise<void> {
 
 /** Everything saved (all sessions) as one JSON file, plus the live session if it is still running. */
 export async function exportMixLog(): Promise<'ok' | 'cancelled' | 'empty'> {
-  if (mixLogRun) await persistMixLog(mixLogRun)
+  if (mixLogRun.current) await persistMixLog(mixLogRun.current)
   try {
     const sessions = []
     for (const s of await listMixLogSessions()) sessions.push({ id: s.id, startedAt: s.startedAt, events: await readMixLogSession(s) })
@@ -3672,7 +3697,7 @@ function updateSyncedSamplerLoops() {
   const { masterDeckId, decks, sampler } = useStore.getState()
   if (!masterDeckId) return
   const master = decks[masterDeckId]
-  const masterBpm = master.bpm ? master.bpm * deckRate(master.baseRate, master.tempo, cfg.tempoRange) : null
+  const masterBpm = master.bpm ? master.bpm * deckRate(master.baseRate, master.tempo, cfg.current.tempoRange) : null
   if (!masterBpm) return
   sampler.slots.forEach((slot, i) => {
     if (slot.mode !== 'loop' || !slot.syncEnabled || !slot.playing || !slot.bpm) return
@@ -3688,12 +3713,9 @@ function updateSyncedSamplerLoops() {
 // track after it inherited the drift.
 // ————————————————————————————————————————————————————————————————
 
-/** Transient like `activeTransition` — nothing here is serializable. */
-const tempoGlides: Partial<Record<DeckId, { from: number; startSec: number }>> = {}
-
 /** Called just before a deck starts playing. The automatic mix does its own SYNC, so it is left alone. */
 function autoSyncOnPlay(deckId: DeckId) {
-  if (!cfg.autoSyncGlide || activeTransition) return
+  if (!cfg.current.autoSyncGlide || activeTransition.current) return
   const other: DeckId = deckId === 'A' ? 'B' : 'A'
   const { decks } = useStore.getState()
   if (decks[deckId].syncActive || !decks[other].playing) return
@@ -3733,7 +3755,7 @@ function ensureGlideTicker() {
     if (now - last < 0.1) return
     last = now
     // The switch "turns all of this off" — a glide already running included.
-    if (!cfg.autoSyncGlide) {
+    if (!cfg.current.autoSyncGlide) {
       cancelTempoGlide('A')
       cancelTempoGlide('B')
       return
@@ -3769,7 +3791,7 @@ let masterGoneTicks = 0
 
 /** "When the old song is over" — the synced deck takes over as master and glides home. Left to the automatic mix while one runs; `finishTransition` starts that glide itself. */
 function glideWhenMasterHasGone() {
-  if (!cfg.autoSyncGlide || activeTransition) {
+  if (!cfg.current.autoSyncGlide || activeTransition.current) {
     masterGoneTicks = 0
     return
   }
@@ -3998,7 +4020,7 @@ export function setMasterDeck(deckId: DeckId) {
 // show its cancel button.
 // ————————————————————————————————————————————————————————————————
 
-interface ActiveTransition {
+export interface ActiveTransition {
   fromDeckId: DeckId
   toDeckId: DeckId
   /** what the incoming deck looked like right before this transition touched it — what `cancelTransition` restores. */
@@ -4094,8 +4116,6 @@ const channelEq = (deckId: DeckId): EqBands => {
   return { low: c.eqLow, mid: c.eqMid, high: c.eqHigh }
 }
 
-let activeTransition: ActiveTransition | null = null
-
 /**
  * For `setTempo`/`syncDeck` only: this file's own seek-then-sync handoff
  * calls both of those, but only ever on the *incoming* deck (`syncDeck`
@@ -4104,7 +4124,7 @@ let activeTransition: ActiveTransition | null = null
  * calls and self-cancelling.
  */
 function cancelTransitionIfOutgoingDeckTouched(deckId: DeckId) {
-  if (activeTransition && deckId === activeTransition.fromDeckId) cancelTransitionByHand(`deck ${deckId} was touched`)
+  if (activeTransition.current && deckId === activeTransition.current.fromDeckId) cancelTransitionByHand(`deck ${deckId} was touched`)
 }
 
 /**
@@ -4149,8 +4169,8 @@ function cancelTransitionByHand(what: string) {
  */
 function cancelTransitionIfEitherDeckTouched(deckId: DeckId) {
   if (
-    activeTransition &&
-    (deckId === activeTransition.fromDeckId || deckId === activeTransition.toDeckId)
+    activeTransition.current &&
+    (deckId === activeTransition.current.fromDeckId || deckId === activeTransition.current.toDeckId)
   ) {
     cancelTransitionByHand(`deck ${deckId} was touched`)
   }
@@ -4216,7 +4236,7 @@ export function startAutoTransition(
   vocalSwap: VocalSwapPlan | null = null,
 ) {
   const { decks, setNotice, notice: noticeBefore } = useStore.getState()
-  if (activeTransition) {
+  if (activeTransition.current) {
     setNotice({ text: 'A transition is already running — cancel it before starting another.', tone: 'warn', source: 'sync' })
     return
   }
@@ -4316,10 +4336,10 @@ export function startAutoTransition(
     // exactly that same fraction past its own yellow line.
     // v0.9.18: B's knobs go to their "under A" places (LOW killed, MID cut) before it makes a sound. Here, before the position is read:
     // these are store writes, and nothing may sit between that read and the seek (above). A refusal below puts them back (`cancelTransition`).
-    if (activeTransition) {
+    if (activeTransition.current) {
       const own = { from: channelEq(fromDeckId), to: channelEq(toDeckId) }
-      activeTransition.eq = { own, byHand: { from: new Set(), to: new Set() }, style: cfg.bassSwap }
-      applyMixEq(activeTransition, 'to', vocalSwap ? swapIncoming(own.to) : incomingUnderA(own.to))
+      activeTransition.current.eq = { own, byHand: { from: new Set(), to: new Set() }, style: cfg.current.bassSwap }
+      applyMixEq(activeTransition.current, 'to', vocalSwap ? swapIncoming(own.to) : incomingUnderA(own.to))
     }
     const joinedFromSec = fromEngine.position
     const joinedAtTime = engine.currentTime
@@ -4333,7 +4353,7 @@ export function startAutoTransition(
     const enterSec = phaseAlignedEntrySec(entrySec, toGrid, joinedFromSec, fromGrid)
     toEngine.seek(enterSec)
     toEngine.play()
-    if (activeTransition) activeTransition.joinedFromSec = joinedFromSec
+    if (activeTransition.current) activeTransition.current.joinedFromSec = joinedFromSec
     useStore.getState().patchMixer({ crossfader: startExtreme })
     useStore.getState().patchDeck(toDeckId, { playing: true, positionSec: enterSec })
     // The reference this transition is built on is `fromDeckId`, regardless of
@@ -4351,11 +4371,11 @@ export function startAutoTransition(
     const barSecFrom = barSecOf(fromGrid)
     // A handoff runs on A's own seconds, from the join to the plan's fade end, the bass swap on the handoff. A plain transition runs on the
     // wall clock (as before v0.9.18: `TRANSITION_CROSSFADE_SEC`), so its bar is A's bar at A's current tempo.
-    const barWallFrom = barSecFrom / deckRate(useStore.getState().decks[fromDeckId].baseRate, useStore.getState().decks[fromDeckId].tempo, cfg.tempoRange)
-    if (activeTransition) {
+    const barWallFrom = barSecFrom / deckRate(useStore.getState().decks[fromDeckId].baseRate, useStore.getState().decks[fromDeckId].tempo, cfg.current.tempoRange)
+    if (activeTransition.current) {
       const meter = new KickMeter(fromEngine, toEngine, engine.ctx, (barWallFrom / BEATS_PER_BAR) * 1000)
       meter.start()
-      activeTransition.kick = { meter, fromTime: joinedAtTime + KICK_METER_SETTLE_SEC }
+      activeTransition.current.kick = { meter, fromTime: joinedAtTime + KICK_METER_SETTLE_SEC }
     }
     const mixPlan: EqMixPlan = handoff
       ? { joinSec: joinedFromSec, swapSec: handoff.handoffSec, fadeEndSec: handoff.fadeEndSec }
@@ -4392,7 +4412,7 @@ export function startAutoTransition(
         }
         lastFromPos = pos
       }
-      const tr = activeTransition
+      const tr = activeTransition.current
       if (!tr?.eq) return
       if (!rising) {
         // A plain transition first waits up to `KICK_LOCK_KEEP_START_SEC` past its own start; after that its start is a bar later, and the
@@ -4442,14 +4462,14 @@ export function startAutoTransition(
         }
       }
       const frame = vocalSwap
-        ? vocalSwapFrame(vocalSwap, fromEngine.position, barSecFrom, { a: tr.eq.own.from, b: tr.eq.own.to }, cfg.eqDb)
+        ? vocalSwapFrame(vocalSwap, fromEngine.position, barSecFrom, { a: tr.eq.own.from, b: tr.eq.own.to }, cfg.current.eqDb)
         : eqMixFrame(
             mixPlan,
             handoff ? fromEngine.position : t - startedAtSec,
             handoff ? barSecFrom : barWallFrom,
             { a: tr.eq.own.from, b: tr.eq.own.to },
             tr.eq.style,
-            cfg.eqDb,
+            cfg.current.eqDb,
           )
       applyMixEq(tr, 'from', frame.a)
       applyMixEq(tr, 'to', frame.b)
@@ -4463,7 +4483,7 @@ export function startAutoTransition(
       useStore.getState().patchMixer({ crossfader: x })
       if (frame.progress >= 1) finishTransition()
     })
-    if (activeTransition) activeTransition.unsubscribe = unsubscribeFade
+    if (activeTransition.current) activeTransition.current.unsubscribe = unsubscribeFade
     useStore.setState({
       activeTransition: {
         fromDeckId,
@@ -4551,7 +4571,7 @@ export function startAutoTransition(
     join(fromGrid, toGrid)
   })
 
-  activeTransition = {
+  activeTransition.current = {
     fromDeckId,
     toDeckId,
     toPreState: { positionSec: to.positionSec, playing: to.playing },
@@ -4562,7 +4582,7 @@ export function startAutoTransition(
   }
   // v0.9.22: the incoming song moves to a key that fits A while it is still silent. If the key lock's first load outlasts the wait for the
   // bar line, B is already in and fading up — then nothing is switched, and the notice says so (`autoKeySync`).
-  void autoKeySync(activeTransition, noticeBefore)
+  void autoKeySync(activeTransition.current, noticeBefore)
   useStore.setState({
     activeTransition: { fromDeckId, toDeckId, exitPointSec, waitingForBar: true, waitingUntilSec: waitUntilSec, handoffSec: handoff?.handoffSec ?? null, onPhrase: waitIsPhrase, swap: !!vocalSwap, endSec: handoff?.fadeEndSec ?? null, endAtClock: null },
   })
@@ -4593,7 +4613,7 @@ export function startVocalSwapAt(fromDeckId: DeckId, toDeckId: DeckId, entry: Sw
     useStore.getState().setNotice({ text: 'החלפת השירה כבר לא אפשרית מהמקום הזה — בחר שורה אחרת בחלון של Mix Assist.', tone: 'warn', source: 'sync' })
     return
   }
-  const before = activeTransition
+  const before = activeTransition.current
   startAutoTransition(fromDeckId, toDeckId, plan.entrySec, plan.joinSec, null, { handoffSec: plan.voiceSec, fadeEndSec: plan.endSec }, false, plan)
   markReplay(before, { type: 'swap', voiceSec: entry.voiceSec })
 }
@@ -4603,7 +4623,7 @@ export function startVocalSwapAt(fromDeckId: DeckId, toDeckId: DeckId, entry: Sw
  * leaves the old transition in place, and tagging that would give a plain mix's pad a handoff he never heard.
  */
 function markReplay(before: ActiveTransition | null, replay: MixReplay) {
-  if (activeTransition && activeTransition !== before) activeTransition.replay = replay
+  if (activeTransition.current && activeTransition.current !== before) activeTransition.current.replay = replay
 }
 
 /**
@@ -4647,7 +4667,7 @@ export function startVocalHandoffAt(fromDeckId: DeckId, toDeckId: DeckId, voice:
     useStore.getState().setNotice({ text: 'מסירת השירה כבר לא אפשרית מהמקום הזה — בחר שורה אחרת בחלון של Mix Assist.', tone: 'warn', source: 'sync' })
     return
   }
-  const before = activeTransition
+  const before = activeTransition.current
   startVocalHandoff(fromDeckId, toDeckId, plan)
   markReplay(before, { type: 'handoff', voiceSec: voice.voiceSec })
 }
@@ -4736,7 +4756,7 @@ export function deckPhraseJoin(
  */
 function plainMixNeedSec(deckId: DeckId, grid: BeatGrid): number {
   const deck = useStore.getState().decks[deckId]
-  return TRANSITION_CROSSFADE_SEC * deckRate(deck.baseRate, deck.tempo, cfg.tempoRange) + barSecOf(grid) * (0.5 + KICK_LOCK_PLAIN_SHIFT_BARS)
+  return TRANSITION_CROSSFADE_SEC * deckRate(deck.baseRate, deck.tempo, cfg.current.tempoRange) + barSecOf(grid) * (0.5 + KICK_LOCK_PLAIN_SHIFT_BARS)
 }
 
 /** One bar in track seconds — the unit `exitWaitStatus` measures its window in. */
@@ -4813,9 +4833,9 @@ export function formatMinSec(sec: number): string {
  * cleared above, so it runs as a plain pause, not a cancel.
  */
 function finishTransition() {
-  const t = activeTransition
+  const t = activeTransition.current
   if (!t) return
-  activeTransition = null
+  activeTransition.current = null
   t.unsubscribe()
   // A is paused below; its knobs go back to where he had them, so the next song on that deck does not start with its bass killed. B's are
   // there already (the swaps end before the fade does); restored too, so a frame skipped at the very end cannot leave one short.
@@ -4823,7 +4843,7 @@ function finishTransition() {
   useStore.setState({ activeTransition: null })
   setMasterDeck(t.toDeckId)
   pause(t.fromDeckId)
-  if (cfg.autoSyncGlide) startTempoGlide(t.toDeckId)
+  if (cfg.current.autoSyncGlide) startTempoGlide(t.toDeckId)
   reportKickGap(t)
 
   const fromTrack = useStore.getState().decks[t.fromDeckId].track
@@ -4871,10 +4891,10 @@ function finishTransition() {
  * the incoming deck again once it is silent and paused.
  */
 export function cancelTransition() {
-  const t = activeTransition
+  const t = activeTransition.current
   if (!t) return
-  if (mixLogRun) mixLogRun.cancelled = true
-  activeTransition = null
+  if (mixLogRun.current) mixLogRun.current.cancelled = true
+  activeTransition.current = null
   t.unsubscribe()
   t.kick?.meter.stop()
   restoreMixEq(t)
@@ -4914,9 +4934,9 @@ export function rateMixTransition(rating: 'bad' | 'needs-work' | 'excellent' | '
   const { pendingMixRating, decks, patchDeck } = useStore.getState()
   if (!pendingMixRating) return
   // v0.13.0: every answer is logged, 'needs-work' included (it is saved nowhere else); flushed first so the knobs end on their true values.
-  if (mixLogRun) {
-    mixLogRun.logger.flush()
-    mixLogRun.logger.event({ k: 'rate', rating })
+  if (mixLogRun.current) {
+    mixLogRun.current.logger.flush()
+    mixLogRun.current.logger.event({ k: 'rate', rating })
   }
   useStore.setState({ pendingMixRating: null })
   // v0.12.15: the answers of a mix whose point is already Excellent. 'keep' changes nothing; 'remove-excellent' is the only way the rating goes.
@@ -5176,10 +5196,7 @@ export function selectTrack(id: string) {
 // suggestion and a future full-auto picker as callers; both would call `requestPredecode`.
 // ————————————————————————————————————————————————————————————————
 
-let predecodeTimer: ReturnType<typeof setTimeout> | null = null
 let predecodeRunning = false
-/** What the selection is now: asked again by an in-flight decode so one nobody wants any more is dropped, not stored. */
-let predecodeWanted: string | null = null
 
 function predecodeEnabled(): boolean {
   return settings.values.predecodeNext && isPremiumUnlocked('predecodeNext')
@@ -5189,16 +5206,16 @@ function predecodeEnabled(): boolean {
 function predecodeGate(trackId: string): 'go' | 'busy' | 'onDeck' {
   const { decks } = useStore.getState()
   if (decks.A.track?.id === trackId || decks.B.track?.id === trackId) return 'onDeck'
-  if (decks.A.loading || decks.B.loading || activeTransition) return 'busy'
+  if (decks.A.loading || decks.B.loading || activeTransition.current) return 'busy'
   return 'go'
 }
 
 function schedulePredecode() {
-  if (predecodeTimer) clearTimeout(predecodeTimer)
-  predecodeTimer = null
+  if (predecodeTimer.current) clearTimeout(predecodeTimer.current)
+  predecodeTimer.current = null
   if (!predecodeEnabled()) return
-  predecodeTimer = setTimeout(() => {
-    predecodeTimer = null
+  predecodeTimer.current = setTimeout(() => {
+    predecodeTimer.current = null
     void requestPredecode(selectedTrack())
   }, PREDECODE_DWELL_MS)
 }
@@ -5206,7 +5223,7 @@ function schedulePredecode() {
 /** Decode `track` into the slot now, if the switch is on and the moment is safe. One decode at a time; the latest request waits its turn. */
 export async function requestPredecode(track: Track | undefined) {
   if (!track || !predecodeEnabled()) return
-  predecodeWanted = track.id
+  predecodeWanted.current = track.id
   if (predecodeRunning) return
   predecodeRunning = true
   try {
@@ -5218,14 +5235,14 @@ export async function requestPredecode(track: Track | undefined) {
       if (gate === 'go') {
         // Asked again before the expensive step and before storing: a deck load or a transition that began meanwhile, or the song
         // landing on a deck, makes the result worthless (a buffer for a song already loaded would sit in memory with nothing to take it).
-        await predecodeTrack(target, (navigator as { deviceMemory?: number }).deviceMemory, () => predecodeWanted === wanted && predecodeEnabled() && predecodeGate(wanted) === 'go')
+        await predecodeTrack(target, (navigator as { deviceMemory?: number }).deviceMemory, () => predecodeWanted.current === wanted && predecodeEnabled() && predecodeGate(wanted) === 'go')
       } else if (gate === 'busy') {
         // Said, and tried again: the moments a deck loads or a transition runs are the ones the owner hears, so nothing is decoded then.
         setPredecodeStatus({ state: 'skipped', name: target.title ?? target.name, why: 'a deck is loading or a mix is running; trying again in a moment' })
         schedulePredecode()
       }
       const next: Track | undefined = predecodeEnabled() ? selectedTrack() : undefined
-      target = next && next.id !== target.id && predecodeWanted === next.id ? next : undefined
+      target = next && next.id !== target.id && predecodeWanted.current === next.id ? next : undefined
     }
   } finally {
     predecodeRunning = false
@@ -5594,7 +5611,7 @@ async function onTrackLoadedForSampleMarks(deckId: DeckId, contentHash: string |
       sampleNotice(`סימוני הקטעים של השיר לא נקראו, אז סימון חדש בשיר הזה חסום כדי לא לדרוס אותם: ${err instanceof Error ? err.message : String(err)}`)
     }
   }
-  if (!cfg.sampleMarking) return
+  if (!cfg.current.sampleMarking) return
   try {
     const mono = new Float32Array(buffer.length)
     for (let ch = 0; ch < buffer.numberOfChannels; ch++) {
@@ -5924,31 +5941,6 @@ export async function exportSampleMarks(): Promise<void> {
   }
 }
 
-/**
- * v0.9.71: the "check the 1" queue. Songs whose "1" he has not checked (no owner grid record yet) are loaded one after another onto a
- * stopped deck and played from a bar line; one press says the yellow line is right, moves it to the playhead, or skips. Every answer
- * but a skip is written the way a hand edit is (`persistGridCorrection`), so it is what the next load of that song uses.
- * A skip is counted on screen and the song stays unchecked for the next run.
- */
-const barOneQ = {
-  order: [] as Track[],
-  visited: new Set<string>(),
-  checked: new Set<string>(),
-  /** The run whose advance is in flight (0 = none): a stopped run's late loop must not block the next run. */
-  busyRun: 0,
-  run: 0,
-  deckId: 'A' as DeckId,
-  current: null as Track | null,
-  doneCount: 0,
-  skipped: 0,
-  /** Why songs were skipped without an answer (no grid), kept for the closing message: a single notice slot would otherwise lose it. */
-  noGrid: [] as string[],
-  /** Songs found already checked only once loaded (identified late, or under another file name): counted, never silently dropped. */
-  alreadyChecked: 0,
-  /** A start or an answer is in flight: a second click while it runs must not repeat it. */
-  working: false,
-}
-
 function barOneNotice(text: string, tone: 'warn' | 'info' = 'warn') {
   useStore.getState().setNotice({ text, tone, source: 'grid' })
 }
@@ -6161,40 +6153,6 @@ export function stopBarOneQueue(): void {
   if (engine.decks[q.deckId].playing) togglePlay(q.deckId)
   barOneNotice(`Stopped. ${barOneSummary()}`, 'info')
   useStore.getState().setBarOneQueue(null)
-}
-
-/**
- * v0.9.40 experiment: the "mark intro/outro" queue. Songs of the three genres whose "1" he checked and that carry no mark yet are loaded
- * one after another onto a stopped deck. It plays from the start and asks where the intro ends, then from near the end and asks where
- * the outro starts; each press moves to the nearest bar line. The computer's guess (`structureHintV2` since 25/10) is saved with the mark and never
- * shown, so the later comparison is not his press measured against a line he was looking at.
- */
-const structQ = {
-  order: [] as Track[],
-  visited: new Set<string>(),
-  marked: new Set<string>(),
-  /** Songs marked under the current guess: the count on the bar and the target of 20 are this round's, not the first round's. */
-  roundMarked: 0,
-  /** Copies of a song already marked, met in the queue (same content under another file name). */
-  sameContent: 0,
-  busyRun: 0,
-  run: 0,
-  deckId: 'A' as DeckId,
-  current: null as Track | null,
-  hint: { introEndSec: null, outroStartSec: null } as StructureMark['hint'],
-  /** His intro answer for the current song, held until the outro answer saves both. undefined = not answered yet. */
-  intro: undefined as number | null | undefined,
-  /** v0.9.40b: where his own finished vocal marks put the first and last singing, for the "At singing start/end" shortcut. */
-  singing: null as { startSec: number | null; endSec: number | null } | null,
-  introFromSinging: false,
-  /**
-   * The outro question appears where the intro button was, so a double-click on "Intro ends here" or "No intro" would answer it with a
-   * press he never meant, and quietly spoil the score. Outro answers before this time are ignored.
-   */
-  outroArmedAt: 0,
-  skipped: 0,
-  noGrid: [] as string[],
-  working: false,
 }
 
 function structNotice(text: string, tone: 'warn' | 'info' = 'warn') {
