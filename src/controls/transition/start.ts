@@ -49,7 +49,8 @@ import { autoKeySync } from '@/controls/tempo-key'
 import { syncDeck, syncPhaseDeltaSec } from '@/controls/sync'
 import type { ActiveTransition } from '@/controls/transition/types'
 import { applyMixEq, channelEq, KICK_METER_SETTLE_SEC } from '@/controls/transition/eq'
-import { cancelTransition, finishTransition, formatMinSec, loadTrackToDeck } from '@/controls'
+import { cancelTransition, finishTransition, formatMinSec } from '@/controls/transition/finish'
+import { loadTrackToDeck } from '@/controls'
 
 /**
  * v0.8.14: a click on the "Excellent matches" strip (`Library.tsx`) — unlike

@@ -2,7 +2,7 @@ import { engine } from '@/platform/audio-webaudio/engine'
 import { useStore } from '@/app/state/store'
 import type { DeckId } from '@/core/types'
 import { activeTransition } from '@/controls/state'
-import { cancelTransitionByHand } from '@/controls'
+import { cancelTransitionByHand } from '@/controls/transition/finish'
 
 export function toggleCueMonitor(deckId: DeckId) {
   const deck = engine.decks[deckId]

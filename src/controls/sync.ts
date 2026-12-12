@@ -10,7 +10,7 @@ import { useStore } from '@/app/state/store'
 import type { DeckId } from '@/core/types'
 import { cfg, activeTransition, tempoGlides } from '@/controls/state'
 import { refreshFxTimeForMasterTempo, setTempo } from '@/controls/tempo-key'
-import { cancelTransitionIfOutgoingDeckTouched } from '@/controls'
+import { cancelTransitionIfOutgoingDeckTouched } from '@/controls/transition/finish'
 
 // ————————————————————————————————————————————————————————————————
 // Phase-align SYNC + master deck (v0.3.0)
