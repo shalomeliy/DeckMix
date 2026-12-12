@@ -18,24 +18,6 @@ import { useStore } from '@/app/state/store'
 import type { DeckId } from '@/core/types'
 
 /**
- * Manual genre pick — the choke point for this action, called from the
- * library table's dropdown. Updates the store immediately so the cell
- * reflects the choice with no round-trip wait, then persists it; a write
- * failure keeps the in-memory value (an edit that silently reverts on the
- * next render is worse than one that silently fails to survive a reload) and
- * surfaces through the existing notice banner rather than a swallowed catch.
- *
- * Persisted by content hash since v0.4.0, not `trackId` (a scan-relative
- * path) — this is what makes the override survive the file turning up in a
- * different genre folder later. Most tracks already have `contentHash` by
- * the time an owner gets around to overriding their genre (the background
- * queue reaches them first); the ones that don't — a pick made right after a
- * fresh scan, before that queue catches up — get a one-off single-file hash
- * here (`hashFile`, the same on-demand path `core/types.ts`'s own doc
- * comment names), and that hash is kept on the track so nothing re-hashes it
- * a second time later.
- */
-/**
  * v0.9.10b — the owner's hand-made vocal marks. All three are on the deck's own track, keyed by its content hash.
  * Every refusal says why (the project's "never skip silently"); every save that fails says so.
  */

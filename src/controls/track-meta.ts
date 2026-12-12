@@ -10,6 +10,24 @@ import { canLookUp, lookupTerm, onlineOptions } from '@/core/online-artist'
 import { itunesLookup } from '@/platform/artist-lookup-itunes/lookup'
 import { ensureContentHash } from '@/controls/crates'
 
+/**
+ * Manual genre pick — the choke point for this action, called from the
+ * library table's dropdown. Updates the store immediately so the cell
+ * reflects the choice with no round-trip wait, then persists it; a write
+ * failure keeps the in-memory value (an edit that silently reverts on the
+ * next render is worse than one that silently fails to survive a reload) and
+ * surfaces through the existing notice banner rather than a swallowed catch.
+ *
+ * Persisted by content hash since v0.4.0, not `trackId` (a scan-relative
+ * path) — this is what makes the override survive the file turning up in a
+ * different genre folder later. Most tracks already have `contentHash` by
+ * the time an owner gets around to overriding their genre (the background
+ * queue reaches them first); the ones that don't — a pick made right after a
+ * fresh scan, before that queue catches up — get a one-off single-file hash
+ * here (`hashFile`, the same on-demand path `core/types.ts`'s own doc
+ * comment names), and that hash is kept on the track so nothing re-hashes it
+ * a second time later.
+ */
 export function setTrackGenre(trackId: string, genre: string) {
   const { library, setLibrary, setNotice } = useStore.getState()
   setLibrary({

@@ -18,7 +18,7 @@ export async function ensureContentHash(trackId: string): Promise<string> {
 /**
  * Crates (v0.8.1) — named track groupings, independent of the on-disk
  * folder structure. Same choke-point shape as `setTrackGenre`/`setTrackNote`
- * above: an optimistic, immediate store update, then an async persist whose
+ * (`controls/track-meta.ts`): an optimistic, immediate store update, then an async persist whose
  * failure surfaces through the notice banner rather than a swallowed catch.
  */
 
@@ -88,7 +88,7 @@ export function addTrackToCrate(crateId: string, track: Track) {
 
 /**
  * Same on-demand-hash shape as `persistGenreOverride`/`persistTrackNote`
- * above: most tracks already have `contentHash` by the time a user drags
+ * (`controls/track-meta.ts`): most tracks already have `contentHash` by the time a user drags
  * one into a crate (the background analysis queue reaches them first), but
  * a track dragged right after a fresh scan might not yet. One-off hash
  * here, kept on the track so nothing re-hashes it later, then the same

@@ -6,9 +6,9 @@ import type { DeckId, MixReplay } from '@/core/types'
 // Mix Assist (v0.4.6), build step 7 — the autonomous transition itself.
 // ROADMAP.md flags this as the riskiest step in the version: it drives the
 // live crossfader and a second deck's playback on a timer, unattended. The
-// module-level `activeTransition` below is the imperative half (the running
+// module-level `activeTransition` (`controls/state.ts`) is the imperative half (the running
 // rAF-driven fade, the state to cancel back to) — same split as
-// `ensureSyncLoop`'s own module-level subscription just above. The store's
+// `ensureSyncLoop`'s own module-level subscription (`controls/sync.ts`). The store's
 // `activeTransition` field is only the serializable half Mixer.tsx reads to
 // show its cancel button.
 // ————————————————————————————————————————————————————————————————

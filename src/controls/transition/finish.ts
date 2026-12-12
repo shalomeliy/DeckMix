@@ -14,7 +14,7 @@ import { crossfaderExtremeFor } from '@/controls/transition/start'
 import { pause } from '@/controls/transport'
 
 /**
- * For `setTempo`/`syncDeck` only: this file's own seek-then-sync handoff
+ * For `setTempo`/`syncDeck` only: the seek-then-sync handoff (`transition/start.ts`)
  * calls both of those, but only ever on the *incoming* deck (`syncDeck`
  * internally calls `setTempo` too) — so a guard keyed on the outgoing deck
  * alone can see a manual touch there without ever seeing its own internal
@@ -53,7 +53,7 @@ export function cancelTransitionByHand(what: string) {
 }
 
 /**
- * For every other manual action this file itself never performs on *either*
+ * For every other manual action the transition itself never performs on *either*
  * transition deck through these same wrapper functions (`startAutoTransition`
  * drives the incoming deck through the raw engine object directly —
  * `toEngine.seek`/`toEngine.play`, never `ctl.play`/`ctl.togglePlay`) — so

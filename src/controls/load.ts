@@ -42,7 +42,7 @@ import { initAudio } from '@/controls/engine'
 
 // ————————————————————————————————————————————————————————————————
 // Mix Assist (v0.4.6), build step 9 — the 30s "don't suggest it right back"
-// window. Module-level like `activeTransition` below, not the store: this is
+// window. Module-level like `activeTransition` (`controls/state.ts`), not the store: this is
 // bookkeeping for the suggestion list, not UI state anything renders
 // directly, and a `Map` with real timestamps has no reason to be
 // serializable. Library.tsx reads `recentlyRemovedTrackIds()` on its own

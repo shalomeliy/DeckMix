@@ -23,7 +23,7 @@ import { initAudio } from '@/controls/engine'
 
 // ————————————————————————————————————————————————————————————————
 // Sampler bank (v0.6.0) — one global 16-slot bank, reached from either
-// deck's pad grid in Sampler mode (`pressPad` above resolves the physical
+// deck's pad grid in Sampler mode (`pressPad` in `controls/pads.ts` resolves the physical
 // pad + SHIFT into an absolute slot index and calls `pressSamplerPad`).
 // Loading is drag-and-drop from the library (`PadGrid.tsx`, same
 // `application/x-soundgrid-track` payload `Deck.tsx`'s own drop zone

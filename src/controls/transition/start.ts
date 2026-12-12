@@ -54,7 +54,7 @@ import { loadTrackToDeck } from '@/controls/load'
 
 /**
  * v0.8.14: a click on the "Excellent matches" strip (`Library.tsx`) — unlike
- * `loadSuggestionToDeck` above, this doesn't just load the track, it replays
+ * `loadSuggestionToDeck` (`controls/load.ts`), this doesn't just load the track, it replays
  * the whole mix that was rated excellent last time: load, seek to the entry
  * point that worked, then `startAutoTransition` immediately. Composes three
  * already-existing pieces rather than new async infrastructure:
