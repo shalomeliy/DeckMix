@@ -38,7 +38,7 @@ import { stopLoop } from '@/controls/pads'
 import { refreshFxTimeForMasterTempo } from '@/controls/tempo-key'
 import { cancelTempoGlide } from '@/controls/sync'
 import { cancelTransition } from '@/controls/transition/finish'
-import { initAudio } from '@/controls'
+import { initAudio } from '@/controls/engine'
 
 // ————————————————————————————————————————————————————————————————
 // Mix Assist (v0.4.6), build step 9 — the 30s "don't suggest it right back"

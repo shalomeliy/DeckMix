@@ -51,7 +51,7 @@ import type { BeatGrid, DeckId } from '@/core/types'
 import { tempoByHandOnDeck } from '@/controls/state'
 import { markOwnerChecked } from '@/controls/bar-one-queue'
 import { applySavedGridResult, loadGridCorrection } from '@/controls/load'
-import { initAudio } from '@/controls'
+import { initAudio } from '@/controls/engine'
 
 // ————————————————————————————————————————————————————————————————
 // Tagging (v0.9.0; the "1" on the waveform since v0.9.1) — Shalom marks the

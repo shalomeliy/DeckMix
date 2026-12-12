@@ -27,7 +27,7 @@ import { cfg } from '@/controls/state'
 import { persistSamplerBank, setSamplerSlotMode } from '@/controls/sampler'
 import { startLoop, stopLoop } from '@/controls/pads'
 import { play, seekDeck } from '@/controls/transport'
-import { initAudio } from '@/controls'
+import { initAudio } from '@/controls/engine'
 
 // ───────── v0.9.30 stage 1 experiment: sample marks ─────────
 // The owner marks loops and hits by hand; next to them the app shows its own candidates (core/sound/sample-marks.ts) so the two can be

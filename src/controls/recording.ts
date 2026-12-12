@@ -14,7 +14,7 @@ import { saveMasterRecording, saveSplitMasterRecording } from '@/platform/record
 import { formatSetHistory } from '@/core/set-history'
 import { saveSetHistoryText } from '@/platform/history-export-fsaccess/writer'
 import { useStore } from '@/app/state/store'
-import { initAudio } from '@/controls'
+import { initAudio } from '@/controls/engine'
 
 // ————————————————————————————————————————————————————————————————
 // Recording (v0.7.5) — tap `masterPostFx`, accumulate PCM, write WAV. This
