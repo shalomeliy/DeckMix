@@ -228,7 +228,6 @@ import {
   pickHotCueSlot,
   shouldTriggerMixEntry,
 } from '@/core/hotcues'
-import { AI_TOOL_CATALOG, validateToolCall } from '@/core/ai/toolCatalog'
 import { isSamplerMode, isSamplerSlotOccupied, samplerSyncRate, SAMPLER_SLOT_COUNT, type SamplerMode } from '@/core/sampler'
 import { deleteRecordingBlob, getRecordingBlob, saveRecordingBlob } from '@/platform/sampler-recordings-idb/store'
 import {
@@ -244,13 +243,10 @@ import { getLibraryExpanded, saveLibraryExpanded } from '@/platform/layout-idb/s
 import { pressFlash } from '@/app/state/flash'
 import { REVEAL_SELECTION_EVENT } from '@/core/reveal-row'
 import { useStore, type AppState, type FxState } from '@/app/state/store'
-import type { AIMessage, AIToolCall } from '@/core/ports/ai'
 import type { ArtistOption } from '@/core/artist-suggest'
 import { canLookUp, lookupTerm, onlineOptions } from '@/core/online-artist'
 import { itunesLookup } from '@/platform/artist-lookup-itunes/lookup'
 import type { BeatGrid, BpmOrigin, DeckId, MixReplay, PadMode, Track } from '@/core/types'
-import { aiLocalProvider } from '@/platform/ai-local'
-import { acknowledgeAiWarning as acknowledgeAiWarning_idb, hasAcknowledgedAiWarning } from '@/platform/ai-local/warningAck'
 import {
   cfg,
   predecodeWanted,
@@ -264,7 +260,7 @@ import {
   barOneQ,
   structQ,
 } from '@/controls/state'
-
+export * from './controls/ai'
 
 /**
  * The control surface shared by the on-screen UI and the MIDI mapping layer.
@@ -1075,7 +1071,7 @@ export function pause(deckId: DeckId) {
  * around — because a cue that looks set but silently isn't saved is worse
  * than one the user never tried to set.
  */
-function persistCues(deckId: DeckId) {
+export function persistCues(deckId: DeckId) {
   const { decks, setNotice } = useStore.getState()
   const st = decks[deckId]
   const hash = st.track?.contentHash
@@ -1117,7 +1113,7 @@ type SavedGridResult = { grid: BeatGrid; tempoByHand: boolean } | { problem: str
  * caller has checked the deck still holds this track, so a warning never
  * lands on the next track instead.
  */
-async function loadGridCorrection(contentHash: string): Promise<SavedGridResult> {
+export async function loadGridCorrection(contentHash: string): Promise<SavedGridResult> {
   try {
     const r = resolveGridCorrection(await getGridCorrection(contentHash))
     if (r == null) return null
@@ -1131,7 +1127,7 @@ async function loadGridCorrection(contentHash: string): Promise<SavedGridResult>
 }
 
 /** The grid to use, or `null`; a record that couldn't be used is said on screen — never a silent fallback. */
-function applySavedGridResult(r: SavedGridResult): BeatGrid | null {
+export function applySavedGridResult(r: SavedGridResult): BeatGrid | null {
   if (r == null) return null
   if ('problem' in r) {
     useStore.getState().setNotice({ text: r.problem, tone: 'warn', source: 'grid' })
@@ -1191,7 +1187,7 @@ function savedGridAtLoad(
  * Refuses a grid edit while this deck's analysis is still running (see
  * `deckAnalysisPending`), with a notice. True means "go ahead".
  */
-function gridEditAllowed(deckId: DeckId): boolean {
+export function gridEditAllowed(deckId: DeckId): boolean {
   if (deckAnalysisPending[deckId] == null) return true
   useStore.getState().setNotice({
     text: `Deck ${deckId} is still analysing this track — edit the beat grid once it appears.`,
@@ -1202,7 +1198,7 @@ function gridEditAllowed(deckId: DeckId): boolean {
 }
 
 /** Every hand edit to a grid goes through here, so none of them is lost at the next load (v0.8.23). */
-function persistGridCorrection(deckId: DeckId): Promise<boolean> {
+export function persistGridCorrection(deckId: DeckId): Promise<boolean> {
   const { decks, setNotice } = useStore.getState()
   const st = decks[deckId]
   const hash = st.track?.contentHash
@@ -1498,7 +1494,7 @@ export async function toggleKeySync(deckId: DeckId) {
  * The key lock goes on even when no move is needed: SYNC is about to put B on A's tempo, and without it that alone moves B's pitch off
  * the key it was just matched on. The result joins the transition's own notice rather than replacing it (`notice` has one slot).
  */
-async function autoKeySync(t: ActiveTransition, noticeBefore: AppState['notice']) {
+export async function autoKeySync(t: ActiveTransition, noticeBefore: AppState['notice']) {
   const deckId = t.toDeckId
   const max = Math.min(settings.values.mixAssistKeySync, KEY_SYNC_AUTO_MAX_SEMITONES)
   // Off in Settings: nothing moves, and nothing is said — the owner turned it off himself, the transition's own notice is unchanged.
@@ -1577,7 +1573,7 @@ async function keySync(deckId: DeckId, maxShift: number, stillWanted: () => stri
   return { text: `דק ${deckId}: ${moved} לדק ${otherId} (${plan.target})${between}.`, tone: plan.targetOffBy != null ? 'warn' : 'info' }
 }
 
-function clearKeySync(deckId: DeckId) {
+export function clearKeySync(deckId: DeckId) {
   engine.decks[deckId].setKeyShift(0)
   keySyncBasis[deckId] = null
   useStore.getState().patchDeck(deckId, { keySyncShift: null })
@@ -1871,7 +1867,7 @@ export async function saveDeckTempo(deckId: DeckId, opts: { forget?: boolean } =
 }
 
 /** `playRate` on a library row (v0.9.47) — removed, not set to 1, so a row with nothing saved looks exactly like one from before. */
-function withPlayRate(t: Track, rate: number | null): Track {
+export function withPlayRate(t: Track, rate: number | null): Track {
   if (rate == null) {
     if (t.playRate == null) return t
     const { playRate: _, ...rest } = t
@@ -1894,7 +1890,7 @@ function withPlayRate(t: Track, rate: number | null): Track {
  * a change to the SYNC/transition logic itself, which is what the original
  * "risks regression" note was about.
  */
-function refreshFxTimeForMasterTempo() {
+export function refreshFxTimeForMasterTempo() {
   const { fx } = useStore.getState()
   const bpm = masterPlayingBpm()
   fx.forEach((rack, i) => engine.fx[i as 0 | 1].setTime(rack.time, bpm))
@@ -2097,12 +2093,12 @@ export function renameHotCue(deckId: DeckId, index: number, label: string) {
  * never touches `loopActive`) would play with nothing on screen — the same
  * "audible but invisible" gap the project refuses everywhere else.
  */
-function startLoop(deckId: DeckId, startSec: number, endSec: number) {
+export function startLoop(deckId: DeckId, startSec: number, endSec: number) {
   engine.decks[deckId].setLoop(startSec, endSec)
   useStore.getState().patchDeck(deckId, { loopRange: { startSec, endSec } })
 }
 
-function stopLoop(deckId: DeckId) {
+export function stopLoop(deckId: DeckId) {
   engine.decks[deckId].clearLoop()
   useStore.getState().patchDeck(deckId, { loopRange: null })
 }
@@ -2204,7 +2200,7 @@ export function setShiftHeld(down: boolean) {
 }
 
 /** Loop mode, no SHIFT: start/stop a plain loop at this pad's beat length — same mechanics as `toggleLoop`, a fixed length per pad instead of the current stepper value. */
-function pressLoopPad(deckId: DeckId, beats: number) {
+export function pressLoopPad(deckId: DeckId, beats: number) {
   const deck = engine.decks[deckId]
   const { patchDeck, decks } = useStore.getState()
   const st = decks[deckId]
@@ -2304,7 +2300,7 @@ function schedulePersistSamplerBank() {
   persistBankTimer = window.setTimeout(() => void persistSamplerBank(), 400)
 }
 
-async function persistSamplerBank(): Promise<void> {
+export async function persistSamplerBank(): Promise<void> {
   const { sampler, setNotice } = useStore.getState()
   const bank: StoredSamplerBank = sampler.slots.map((s) =>
     s.contentHash || s.recordingId
@@ -2724,7 +2720,7 @@ export function setSamplerSyncEnabled(index: number, on: boolean) {
  * a no-op for One-shot/Loop, and Gated's actual stop — same shape as
  * `pressPad`'s own contract for Loop Roll.
  */
-function pressSamplerPad(index: number): () => void {
+export function pressSamplerPad(index: number): () => void {
   if (useStore.getState().audioReady) return pressSamplerPadNow(index)
   // Since v0.12.1 a saved slot holds its audio before the engine has ever
   // started (see `loadSamplerSlotAudio`), so a pad can be the very first thing
@@ -2829,7 +2825,7 @@ export function toggleSamplerCueMonitor() {
 }
 
 /** The master deck's *playing* BPM (track BPM adjusted by its tempo fader), same computation `setSamplerSyncEnabled` uses — the app-wide reference tempo for anything beat-synced, FX included. */
-function masterPlayingBpm(): number | null {
+export function masterPlayingBpm(): number | null {
   const { decks, masterDeckId } = useStore.getState()
   const master = masterDeckId ? decks[masterDeckId] : null
   return master?.bpm ? master.bpm * deckRate(master.baseRate, master.tempo, cfg.current.tempoRange) : null
@@ -3551,7 +3547,7 @@ export function toggleQuantize() {
  * silent no-op — the user asked for quantize and didn't get it, so they're
  * told, once, via the notice line (CLAUDE.md's central rule again).
  */
-function quantizeIfOn(deckId: DeckId, sec: number): number {
+export function quantizeIfOn(deckId: DeckId, sec: number): number {
   const { quantize, decks, setNotice } = useStore.getState()
   if (!quantize) return sec
   const grid = decks[deckId].beatGrid
@@ -3671,7 +3667,7 @@ const SYNC_PHASE_DEADBAND_SEC = 0.004
 
 let syncLoopStarted = false
 /** Subscribed once, ever — same lifetime as useRenderLoop's clock subscription. Each deck's own `syncActive` flag is what turns correction on and off, not this. */
-function ensureSyncLoop() {
+export function ensureSyncLoop() {
   if (syncLoopStarted) return
   syncLoopStarted = true
   let last = 0
@@ -3714,7 +3710,7 @@ function updateSyncedSamplerLoops() {
 // ————————————————————————————————————————————————————————————————
 
 /** Called just before a deck starts playing. The automatic mix does its own SYNC, so it is left alone. */
-function autoSyncOnPlay(deckId: DeckId) {
+export function autoSyncOnPlay(deckId: DeckId) {
   if (!cfg.current.autoSyncGlide || activeTransition.current) return
   const other: DeckId = deckId === 'A' ? 'B' : 'A'
   const { decks } = useStore.getState()
@@ -3724,11 +3720,11 @@ function autoSyncOnPlay(deckId: DeckId) {
   syncDeck(deckId)
 }
 
-function cancelTempoGlide(deckId: DeckId) {
+export function cancelTempoGlide(deckId: DeckId) {
   delete tempoGlides[deckId]
 }
 
-function startTempoGlide(deckId: DeckId) {
+export function startTempoGlide(deckId: DeckId) {
   const st = useStore.getState().decks[deckId]
   // Already at its own speed: nothing to glide, and nothing worth announcing.
   if (!st.track || Math.abs(st.tempo) < 1e-4) return
@@ -3821,7 +3817,7 @@ function glideWhenMasterHasGone() {
  * master that keeps changing speed. Limited to a gliding master on purpose:
  * a synced deck following a hand-moved master fader is a separate change.
  */
-function followGlidingMaster(glidingId: DeckId) {
+export function followGlidingMaster(glidingId: DeckId) {
   const { decks, masterDeckId, patchDeck } = useStore.getState()
   if (masterDeckId !== glidingId) return
   const master = decks[masterDeckId]
@@ -3852,7 +3848,7 @@ function followGlidingMaster(glidingId: DeckId) {
  * deck to anything right now (off, either deck stopped, a grid missing, or it is the master itself). One function for the SYNC loop and
  * for a hot-cue jump on a synced deck (v0.9.33), so the two can never disagree about which beat is "on".
  */
-function syncPhaseDeltaSec(id: DeckId, positionSec: number): number | null {
+export function syncPhaseDeltaSec(id: DeckId, positionSec: number): number | null {
   const { decks, masterDeckId } = useStore.getState()
   if (!masterDeckId || id === masterDeckId) return null
   const master = decks[masterDeckId]
@@ -4051,8 +4047,8 @@ export interface ActiveTransition {
   replay?: MixReplay
 }
 
-const EQ_KEY = { low: 'eqLow', mid: 'eqMid', high: 'eqHigh' } as const
-const EQ_BANDS: EqBand[] = ['low', 'mid', 'high']
+export const EQ_KEY = { low: 'eqLow', mid: 'eqMid', high: 'eqHigh' } as const
+export const EQ_BANDS: EqBand[] = ['low', 'mid', 'high']
 
 /** Sets one knob for the transition — engine and the knob on screen together, so the owner sees it turn. */
 function setMixEq(deckId: DeckId, band: EqBand, v: number) {
@@ -4062,7 +4058,7 @@ function setMixEq(deckId: DeckId, band: EqBand, v: number) {
 }
 
 /** Sets every knob the transition still owns to `knobs` (one deck's three). */
-function applyMixEq(t: ActiveTransition, side: 'from' | 'to', knobs: EqBands) {
+export function applyMixEq(t: ActiveTransition, side: 'from' | 'to', knobs: EqBands) {
   const e = t.eq
   if (!e) return
   const deckId = side === 'from' ? t.fromDeckId : t.toDeckId
@@ -4073,13 +4069,13 @@ function applyMixEq(t: ActiveTransition, side: 'from' | 'to', knobs: EqBands) {
  * A tap window holds the last 0.74 s, so the first window that counts starts this long after the lock: what the lock was still closing
  * is in the windows before it.
  */
-const KICK_METER_SETTLE_SEC = 0.8
+export const KICK_METER_SETTLE_SEC = 0.8
 
 /**
  * v0.9.75 (the owner, 19/10): said when a mix ends, next to whatever the transition already said — how far apart the two decks' kicks were,
  * measured on the sound and not on the beat grids. A mix whose kicks could not be measured says so; it is never reported as a zero.
  */
-function reportKickGap(t: ActiveTransition) {
+export function reportKickGap(t: ActiveTransition) {
   const k = t.kick
   if (!k) return
   const { summary, windows } = k.meter.stop(k.fromTime)
@@ -4105,13 +4101,13 @@ function reportKickGap(t: ActiveTransition) {
 }
 
 /** Puts the knobs a transition turned back where the owner had them, except one he turned himself since. */
-function restoreMixEq(t: ActiveTransition) {
+export function restoreMixEq(t: ActiveTransition) {
   if (!t.eq) return
   applyMixEq(t, 'from', t.eq.own.from)
   applyMixEq(t, 'to', t.eq.own.to)
 }
 
-const channelEq = (deckId: DeckId): EqBands => {
+export const channelEq = (deckId: DeckId): EqBands => {
   const c = useStore.getState().mixer.channels[deckId]
   return { low: c.eqLow, mid: c.eqMid, high: c.eqHigh }
 }
@@ -4123,7 +4119,7 @@ const channelEq = (deckId: DeckId): EqBands => {
  * alone can see a manual touch there without ever seeing its own internal
  * calls and self-cancelling.
  */
-function cancelTransitionIfOutgoingDeckTouched(deckId: DeckId) {
+export function cancelTransitionIfOutgoingDeckTouched(deckId: DeckId) {
   if (activeTransition.current && deckId === activeTransition.current.fromDeckId) cancelTransitionByHand(`deck ${deckId} was touched`)
 }
 
@@ -4135,7 +4131,7 @@ function cancelTransitionIfOutgoingDeckTouched(deckId: DeckId) {
  * of the click, by the hand that is plainly doing it — no notice there, as
  * before.
  */
-function cancelTransitionByHand(what: string) {
+export function cancelTransitionByHand(what: string) {
   const waitingUntilSec = useStore.getState().activeTransition?.waitingUntilSec
   const handoffSec = useStore.getState().activeTransition?.handoffSec
   const onPhrase = useStore.getState().activeTransition?.onPhrase
@@ -4167,7 +4163,7 @@ function cancelTransitionByHand(what: string) {
  * scratching/bending the deck that's mid-join is just as much "taking the
  * mix back by hand" as doing it to the deck that was already playing.
  */
-function cancelTransitionIfEitherDeckTouched(deckId: DeckId) {
+export function cancelTransitionIfEitherDeckTouched(deckId: DeckId) {
   if (
     activeTransition.current &&
     (deckId === activeTransition.current.fromDeckId || deckId === activeTransition.current.toDeckId)
@@ -4198,7 +4194,7 @@ function cancelTransitionIfEitherDeckTouched(deckId: DeckId) {
  * cleanly available — a deck already mid-load, or already playing.
  */
 /** `engine.setCrossfader`'s domain is -1 (A only) .. +1 (B only) — the extreme fully on `fromDeckId`. */
-function crossfaderExtremeFor(fromDeckId: DeckId): number {
+export function crossfaderExtremeFor(fromDeckId: DeckId): number {
   return fromDeckId === 'A' ? -1 : 1
 }
 
@@ -4760,7 +4756,7 @@ function plainMixNeedSec(deckId: DeckId, grid: BeatGrid): number {
 }
 
 /** One bar in track seconds — the unit `exitWaitStatus` measures its window in. */
-function barSecOf(grid: BeatGrid): number {
+export function barSecOf(grid: BeatGrid): number {
   return BEATS_PER_BAR * (60 / grid.bpm)
 }
 
@@ -4771,7 +4767,7 @@ function barSecOf(grid: BeatGrid): number {
  * `durationSec` 0 (not known yet) passes. Only the pair's check before its load can see that, and it checks again after; a pad cannot,
  * since a deck's saved cues are put on it only after the track is decoded.
  */
-function refuseTooLateEntry(toDeckId: DeckId, entrySec: number, durationSec: number, grid: Pick<BeatGrid, 'bpm'> | null, source: 'sync' | 'mixRating'): boolean {
+export function refuseTooLateEntry(toDeckId: DeckId, entrySec: number, durationSec: number, grid: Pick<BeatGrid, 'bpm'> | null, source: 'sync' | 'mixRating'): boolean {
   if (!(durationSec > 0) || enoughSongAfterMix(durationSec, grid, plainMixEndInB(entrySec, grid, TRANSITION_CROSSFADE_SEC))) return false
   useStore.getState().setNotice({
     text: `המעבר לא התחיל — אם דק ${toDeckId} ייכנס מ-${formatMinSec(entrySec)}, השיר שלו ייגמר פחות מ-${MIN_BARS_AFTER_MIX} תיבות אחרי שהמיקס מסתיים.`,
@@ -4832,7 +4828,7 @@ export function formatMinSec(sec: number): string {
  * own guards (`activeTransition`/`blockStopOfOutgoingDeck`) are already
  * cleared above, so it runs as a plain pause, not a cancel.
  */
-function finishTransition() {
+export function finishTransition() {
   const t = activeTransition.current
   if (!t) return
   activeTransition.current = null
@@ -5210,7 +5206,7 @@ function predecodeGate(trackId: string): 'go' | 'busy' | 'onDeck' {
   return 'go'
 }
 
-function schedulePredecode() {
+export function schedulePredecode() {
   if (predecodeTimer.current) clearTimeout(predecodeTimer.current)
   predecodeTimer.current = null
   if (!predecodeEnabled()) return
@@ -5523,7 +5519,7 @@ export async function importVocalMarks(): Promise<void> {
  * live row, after this load's own analysis marked it analysed: a row that already has both costs nothing. A genre change leaves the strip
  * `queued` ("recomputed at the next load"), and this is what makes that note true.
  */
-function jumpDeckTrackQueue(trackId: string) {
+export function jumpDeckTrackQueue(trackId: string) {
   const row = useStore.getState().library.tracks.find((t) => t.id === trackId)
   if (!row || !deckTrackNeeds(row)) return
   // The owner's genre picks are keyed by hash and land on the rows with the hash pass; the strip depends on the genre and is cached under it,
@@ -5559,7 +5555,7 @@ function jumpDeckTrackQueue(trackId: string) {
 const waitingForHashes = new Set<string>()
 
 /** On every load: drop a mark the old track left open (said so), and bring this song's saved marks into memory. */
-async function onTrackLoadedForVocalMarks(deckId: DeckId, contentHash: string | undefined) {
+export async function onTrackLoadedForVocalMarks(deckId: DeckId, contentHash: string | undefined) {
   const s = useStore.getState()
   const open = s.vocalMarkOpen[deckId]
   if (open) {
@@ -5584,11 +5580,11 @@ const sampleToken: Record<DeckId, number> = { A: 0, B: 0 }
 /** Songs whose saved marks could not be read: marking them is refused, because the first save would replace the unread record. */
 const sampleReadFailed = new Set<string>()
 
-function sampleNotice(text: string, tone: 'warn' | 'info' = 'warn') {
+export function sampleNotice(text: string, tone: 'warn' | 'info' = 'warn') {
   useStore.getState().setNotice({ text, tone, source: 'library' })
 }
 
-async function onTrackLoadedForSampleMarks(deckId: DeckId, contentHash: string | undefined, buffer: AudioBuffer) {
+export async function onTrackLoadedForSampleMarks(deckId: DeckId, contentHash: string | undefined, buffer: AudioBuffer) {
   const token = ++sampleToken[deckId]
   sampleFrames[deckId] = null
   const s = useStore.getState()
@@ -5951,7 +5947,7 @@ function barOneSet(patch: Partial<NonNullable<ReturnType<typeof useStore.getStat
 }
 
 /** The content hashes that already carry a readable owner grid. Throws on a blocked IndexedDB: an empty set would queue every song again. */
-async function ownerCheckedHashes(): Promise<Set<string>> {
+export async function ownerCheckedHashes(): Promise<Set<string>> {
   const out = new Set<string>()
   for (const { contentHash, value } of await getAllGridCorrections()) {
     if ((value as { source?: string } | null)?.source !== 'owner') continue
@@ -5962,7 +5958,7 @@ async function ownerCheckedHashes(): Promise<Set<string>> {
 }
 
 /** v0.9.73: the library's "1 not checked" count reads this set; a save adds to it at once so the number never lags behind a press. */
-function markOwnerChecked(hash: string): void {
+export function markOwnerChecked(hash: string): void {
   const cur = useStore.getState().ownerCheckedHashes
   if (cur && !cur.has(hash)) useStore.getState().setOwnerCheckedHashes(new Set(cur).add(hash))
 }
@@ -6029,7 +6025,7 @@ export async function startBarOneQueue(): Promise<void> {
  * a moment, so a missing grid gets a short grace; a running analysis gets up to 90 s. A song whose analysis ended with no grid returns
  * at once, so the caller skips it instead of keeping the owner waiting. Shared by the "1" and the intro/outro queues.
  */
-async function waitForDeckGrid(deckId: DeckId, trackId: string, aborted: () => boolean): Promise<void> {
+export async function waitForDeckGrid(deckId: DeckId, trackId: string, aborted: () => boolean): Promise<void> {
   const graceEnd = Date.now() + 5_000
   const deadline = Date.now() + 90_000
   while (!aborted() && Date.now() < deadline) {
@@ -6698,7 +6694,7 @@ export async function clearOwnerArtist(trackId: string): Promise<void> {
 }
 
 /** The track's content hash, computed once on demand and kept on the track — same path as `persistTrackNote`. */
-async function ensureContentHash(trackId: string): Promise<string> {
+export async function ensureContentHash(trackId: string): Promise<string> {
   const track = useStore.getState().library.tracks.find((t) => t.id === trackId)
   if (!track) throw new Error('the track is no longer in the library')
   if (track.contentHash) return track.contentHash
@@ -6837,299 +6833,6 @@ export function refreshSmartCrate(crateId: string) {
   const next = { ...record, materialized, refreshedAt: Date.now() }
   patchCrates(crateId, next)
   void saveCrate(next).catch(reportCrateFailure)
-}
-
-// ————————————————————————————————————————————————————————————————
-// Natural-language control (v0.5.5) — text only, no voice this version.
-//
-// The AI layer is a third caller of this same choke point, alongside the
-// UI and MIDI: it never touches `engine`/the store directly, only the
-// exported functions above (`play`, `pause`, `pressLoopPad` via `loop`,
-// `pressHotCue`, `syncDeck`, `tapTempo`, `setFilter`, `setCrossfader`,
-// `setChannelVolume`, `setEq`). `core/ai/toolCatalog.ts`'s
-// `validateToolCall` is the gate: nothing the model returns reaches those
-// functions unless it matches a real, existing tool exactly — a
-// hallucinated or malformed call is rejected with a visible notice
-// instead of silently no-op'ing, the gap MIDI dispatch still has today
-// for an unrecognised binding.
-//
-// Every proposed action requires an explicit Go before it runs (workshop-
-// output/FEATURE_SPEC.md — a live-mixing tool has no "high confidence"
-// tier that skips confirmation). An unconfirmed proposal expires on its
-// own rather than sitting stale forever, with a visible notice that it
-// was cancelled — never a silent disappearance.
-//
-// `activeAiProvider` is the one place phase 2 (the real local WebGPU/WASM
-// model, `platform/ai-local/`) swaps in for the mock — nothing else in
-// this section changes when that happens. Flipped 09/09 once `ai-local`
-// existed; **not** verified end-to-end against a real model in this
-// session (the container's network policy blocks the model host) — see
-// `platform/ai-local/index.ts`'s own doc comment and `HANDOFF.md`.
-// `mockAiProvider` stays imported and exported from `platform/ai-mock` for
-// `tests/core/ai-translate.test.ts`, which deliberately keeps testing
-// against it rather than a non-deterministic real model.
-// ————————————————————————————————————————————————————————————————
-
-const activeAiProvider = aiLocalProvider
-let aiModelLoaded = false
-
-/**
- * How long an unconfirmed AI proposal stays on screen before it auto-cancels.
- * Tunable here, not in Settings (CLAUDE.md v0.2.5 — a calibration constant,
- * not a preference). Was 8000 through phase 1, tuned against the instant,
- * deterministic mock provider — fine when `confirm` appears the moment
- * someone presses Enter, because their attention is already on the screen.
- * Against the real local model (phase 2, slow, CPU-only) `thinking` itself
- * can run several seconds first, so by the time `confirm` actually renders
- * the person has drifted; Shalom's real machine (09/09) hit exactly this —
- * a correct proposal ("Play deck A") expired before he reacted to it
- * appearing. 20000 gives real reaction time without being unreasonable.
- */
-const AI_PROPOSAL_EXPIRY_MS = 20000
-
-let aiAutoIdleTimer: ReturnType<typeof setTimeout> | null = null
-
-function clearAiAutoIdle() {
-  if (aiAutoIdleTimer != null) {
-    clearTimeout(aiAutoIdleTimer)
-    aiAutoIdleTimer = null
-  }
-}
-
-/** Returns to idle on its own after `AI_PROPOSAL_EXPIRY_MS` — `withNotice` distinguishes "an actionable proposal went stale" (needs telling) from "a clarify/decline message's own text already said what happened" (doesn't). */
-function scheduleAiAutoIdle(withNotice: boolean) {
-  clearAiAutoIdle()
-  aiAutoIdleTimer = setTimeout(() => {
-    aiAutoIdleTimer = null
-    const { patchAi, setNotice } = useStore.getState()
-    patchAi({ phase: 'idle', proposal: null, clarifyQuestion: null, declineReason: null })
-    if (withNotice) {
-      setNotice({ text: 'AI proposal expired — nothing was done.', tone: 'warn', source: 'ai' })
-    }
-  }, AI_PROPOSAL_EXPIRY_MS)
-}
-
-function describeAiProposal(call: AIToolCall): string {
-  const a = call.args as Record<string, unknown>
-  switch (call.name) {
-    case 'play':
-      return `Play deck ${a.deck}`
-    case 'pause':
-      return `Pause deck ${a.deck}`
-    case 'loop':
-      return `Loop ${a.beats} beats, deck ${a.deck}`
-    case 'jumpToHotCue':
-      return `Jump to cue ${Number(a.index) + 1}, deck ${a.deck}`
-    case 'syncDeck':
-      return `Sync deck ${a.deck}`
-    case 'tapTempo':
-      return `Tap tempo, deck ${a.deck}`
-    case 'setTempo':
-      return `Nudge tempo fader to ${a.amount}, deck ${a.deck}`
-    case 'setFilter':
-      return `Filter ${a.amount}, deck ${a.deck}`
-    case 'setCrossfader':
-      return `Crossfader to ${a.position}`
-    case 'setChannelVolume':
-      return `Volume ${a.level}, deck ${a.deck}`
-    case 'setEq':
-      return `EQ ${a.band} ${a.amount}, deck ${a.deck}`
-    default:
-      return call.name
-  }
-}
-
-/** Runs the real `controls.ts` function a validated tool call names — the only place an AI-sourced call turns into an actual action. */
-function runAiToolCall(call: AIToolCall) {
-  const a = call.args as Record<string, unknown>
-  switch (call.name) {
-    case 'play':
-      play(a.deck as DeckId)
-      break
-    case 'pause':
-      pause(a.deck as DeckId)
-      break
-    case 'loop':
-      pressLoopPad(a.deck as DeckId, a.beats as number)
-      break
-    case 'jumpToHotCue':
-      pressHotCue(a.deck as DeckId, a.index as number)
-      break
-    case 'syncDeck':
-      syncDeck(a.deck as DeckId)
-      break
-    case 'tapTempo':
-      tapTempo(a.deck as DeckId)
-      break
-    case 'setTempo':
-      setTempo(a.deck as DeckId, a.amount as number)
-      break
-    case 'setFilter':
-      setFilter(a.deck as DeckId, a.amount as number)
-      break
-    case 'setCrossfader':
-      setCrossfader(a.position as number)
-      break
-    case 'setChannelVolume':
-      setChannelVolume(a.deck as DeckId, a.level as number)
-      break
-    case 'setEq':
-      setEq(a.deck as DeckId, a.band as 'low' | 'mid' | 'high', a.amount as number)
-      break
-  }
-}
-
-/**
- * Turns the natural-language feature on or off. Off by default — dark
- * launch, no effect on anything else while off. Turning it on shows the
- * one-time "this can be slow, and sometimes won't answer at all" warning
- * first (`first-run-warning`, once per browser — `warningAck.ts`) unless
- * already acknowledged, in which case it starts the model load right away
- * (not lazily on first command) so the loading state has its own visible
- * phase instead of hiding inside `thinking` the first time someone
- * actually types something.
- */
-export function toggleAiControl(on: boolean) {
-  clearAiAutoIdle()
-  const { patchAi } = useStore.getState()
-  patchAi({
-    enabled: on,
-    phase: 'idle',
-    input: '',
-    proposal: null,
-    clarifyQuestion: null,
-    declineReason: null,
-    loadProgressPct: null,
-    loadError: null,
-  })
-  if (!on) return
-  void hasAcknowledgedAiWarning().then((acknowledged) => {
-    if (!useStore.getState().ai.enabled) return // turned back off while this was in flight
-    if (acknowledged) void ensureAiModelLoaded()
-    else useStore.getState().patchAi({ phase: 'first-run-warning' })
-  })
-}
-
-/** The one-time warning's "I understand, try it" button — starts the model load it was blocking. */
-export function acknowledgeAiWarning() {
-  void acknowledgeAiWarning_idb().then(() => void ensureAiModelLoaded())
-}
-
-/**
- * Runs the active provider's `load()` once (providers with nothing to load
- * — BYO-key, self-hosted — simply omit it, so this is a no-op for them).
- * A failure lands in `model-error` with the real reason shown, never a
- * silent "AI just doesn't respond" — the failure this container's own
- * blocked network policy actually produces (see `HANDOFF.md`) is exactly
- * the case this exists to surface, not paper over.
- */
-async function ensureAiModelLoaded(): Promise<boolean> {
-  if (aiModelLoaded) return true
-  if (!activeAiProvider.load) {
-    aiModelLoaded = true
-    return true
-  }
-  const { patchAi } = useStore.getState()
-  patchAi({ phase: 'model-loading', loadProgressPct: 0, loadError: null })
-  try {
-    await activeAiProvider.load((pct) => useStore.getState().patchAi({ loadProgressPct: pct }))
-    aiModelLoaded = true
-    // Only return to idle if nothing else (a command typed while loading) has already moved the phase on.
-    if (useStore.getState().ai.phase === 'model-loading') patchAi({ phase: 'idle', loadProgressPct: null })
-    return true
-  } catch (err) {
-    patchAi({ phase: 'model-error', loadError: err instanceof Error ? err.message : String(err) })
-    return false
-  }
-}
-
-/** Live-updates the input box and puts the bar in `typing` state — no AI call yet, that only happens on submit. */
-export function setAiInput(text: string) {
-  const { ai, patchAi } = useStore.getState()
-  patchAi({ input: text, phase: text.trim() && ai.phase === 'idle' ? 'typing' : ai.phase })
-}
-
-/**
- * The choke-point entry for a natural-language command: builds the
- * request, calls the active `AIProvider`, validates whatever it returns,
- * and lands on `confirm` (a real action, awaiting Go), `clarify` (the
- * model asked a question instead of guessing) or `decline` (the request
- * needs a capability that doesn't exist yet) — never runs anything by
- * itself.
- */
-export async function submitAiCommand(text: string): Promise<void> {
-  const trimmed = text.trim()
-  if (!trimmed) return
-  const { patchAi, setNotice } = useStore.getState()
-  clearAiAutoIdle()
-
-  if (!(await ensureAiModelLoaded())) return // already left in `model-error`, with the real reason shown
-
-  patchAi({ phase: 'thinking', input: trimmed })
-
-  const msgs: AIMessage[] = [{ role: 'user', content: trimmed }]
-  let call: AIToolCall | null = null
-  try {
-    for await (const chunk of activeAiProvider.chat(msgs, AI_TOOL_CATALOG)) {
-      if (chunk.kind === 'toolCall') call = chunk.call
-    }
-  } catch (err) {
-    setNotice({
-      text: `AI failed to respond: ${err instanceof Error ? err.message : String(err)}`,
-      tone: 'warn',
-      source: 'ai',
-    })
-    patchAi({ phase: 'idle' })
-    return
-  }
-
-  if (!call) {
-    setNotice({ text: 'AI did not return an action.', tone: 'warn', source: 'ai' })
-    patchAi({ phase: 'idle' })
-    return
-  }
-
-  const result = validateToolCall(call)
-  if (!result.ok) {
-    setNotice({ text: `AI proposed an unrecognized action — ignored (${result.reason}).`, tone: 'warn', source: 'ai' })
-    patchAi({ phase: 'idle' })
-    return
-  }
-
-  if (call.name === 'clarify') {
-    const args = call.args as { question: string }
-    patchAi({ phase: 'clarify', clarifyQuestion: args.question, proposal: null })
-    // Unlike decline, a clarify question is an open, unanswered state — letting
-    // it vanish with no notice would be the same silent-drop the expiry notice
-    // on `confirm` already exists to prevent, just one step earlier.
-    scheduleAiAutoIdle(true)
-    return
-  }
-  if (call.name === 'decline') {
-    const args = call.args as { reason: string }
-    patchAi({ phase: 'decline', declineReason: args.reason, proposal: null })
-    scheduleAiAutoIdle(false)
-    return
-  }
-
-  const deck = (call.args as { deck?: DeckId }).deck
-  patchAi({ phase: 'confirm', proposal: { summary: describeAiProposal(call), deckId: deck, call } })
-  scheduleAiAutoIdle(true)
-}
-
-/** Go: runs the proposed action exactly as if it had been pressed on screen or on the controller. */
-export function confirmAiProposal() {
-  clearAiAutoIdle()
-  const { ai, patchAi } = useStore.getState()
-  const proposal = ai.proposal
-  patchAi({ phase: 'idle', proposal: null, input: '' })
-  if (proposal) runAiToolCall(proposal.call)
-}
-
-/** Cancel: the user's own explicit dismissal needs no notice — pressing Cancel already is the visible action. */
-export function cancelAiProposal() {
-  clearAiAutoIdle()
-  useStore.getState().patchAi({ phase: 'idle', proposal: null, clarifyQuestion: null, declineReason: null, input: '' })
 }
 
 
