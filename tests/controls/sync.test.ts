@@ -60,6 +60,7 @@ describe('SYNC', () => {
     now.mockReturnValue(1000 + LONG_PRESS_MS - 1)
     press(0)
     expect(useStore.getState().masterDeckId).toBe('A')
+    expect(useStore.getState().decks.B.syncActive).toBe(true)
     now.mockReturnValue(5000)
     press(127)
     now.mockReturnValue(5000 + LONG_PRESS_MS)

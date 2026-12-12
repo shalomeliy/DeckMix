@@ -63,6 +63,8 @@ describe('auto transition', () => {
     await twoDecks()
     const before = { A: knobs('A'), B: knobs('B') }
     run(5)
+    expect(engine.decks.B.playing).toBe(true)
+    expect({ A: knobs('A'), B: knobs('B') }).not.toEqual(before)
     ctl.cancelTransition()
     expect(activeTransition.current).toBeNull()
     expect({ A: knobs('A'), B: knobs('B') }).toEqual(before)
