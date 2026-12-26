@@ -225,6 +225,9 @@
       const noteStats = new Map() // "ch:note" -> {ch, note, on}
       const lines = []
 
+      // Text that comes from a device or an error goes through here before it reaches innerHTML.
+      const esc = (v) => String(v).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
+
       function setStatus(kind, html) {
         const s = el('status')
         s.className = 'status ' + kind
@@ -413,7 +416,7 @@
                 setStatus(
                   'ok',
                   '<b>מחובר:</b> ' +
-                    inputs.map((i) => `${i.name || 'unnamed'} <span class="miss">(${i.manufacturer || '?'})</span>`).join(' · '),
+                    inputs.map((i) => `${esc(i.name || 'unnamed')} <span class="miss">(${esc(i.manufacturer || '?')})</span>`).join(' · '),
                 )
               }
             }
@@ -425,7 +428,7 @@
           },
           (err) => {
             settled = true
-            setStatus('bad', `<b>ההרשאה ל‑MIDI נדחתה או נכשלה:</b> <code>${err && err.message ? err.message : err}</code>`)
+            setStatus('bad', `<b>ההרשאה ל‑MIDI נדחתה או נכשלה:</b> <code>${esc(err && err.message ? err.message : err)}</code>`)
           },
         )
       }
