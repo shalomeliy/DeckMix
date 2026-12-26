@@ -13,6 +13,8 @@
 
 ## סטטוס נוכחי
 
+[אבטחה 26/12](docs/handoff/security-2026-12-26.md).
+
 v0.12.19 נבנה, מחכה לשלום: `controls.ts` פוצל ל-`controls/` ([`v0.12.19.md`](docs/handoff/v0.12.19.md)).
 פד Excellent: v0.12.18 מריץ מסירה/החלפה ([`v0.12.18.md`](docs/handoff/v0.12.18.md)), לשלום.
 
