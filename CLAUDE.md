@@ -415,3 +415,7 @@ Dev server: `preview_start` with `deckmix-dev` (port 5173) — **not** Bash.
 
 There is no formatter and no CI in this repo — don't assume anything checks the branch.
 `npm run check` is the whole gate, and it only runs when someone runs it.
+
+## Verify skill and principle docs (2026-12-29)
+
+Before calling a behavior change done, run the `verify` skill. Principles: `docs/PRODUCT.md`, `docs/DESIGN.md`, `docs/SECURITY.md`.
